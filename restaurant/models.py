@@ -23,6 +23,7 @@ class Restaurant(models.Model):
 
 class MenuCategory(models.Model):
     name = models.CharField(max_length=100)
+    image = models.ImageField(upload_to='categories/images/', blank=True, null=True)
     restaurant = models.ForeignKey(
         Restaurant,
         on_delete=models.CASCADE,
@@ -30,7 +31,7 @@ class MenuCategory(models.Model):
     )
     order = models.IntegerField(default=0, help_text="Kategoriya tartibi")
     is_active = models.BooleanField(default=True)
-
+    
 
     class Meta:
         ordering = ['order', 'id']

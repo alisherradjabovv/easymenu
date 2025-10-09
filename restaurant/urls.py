@@ -16,6 +16,6 @@ urlpatterns = [
     path('restaurants/<int:restaurant_pk>/categories/', MenuCategoryListCreateView.as_view(), name='category-list-create'),
     path('restaurants/<int:restaurant_pk>/categories/<int:pk>/', MenuCategoryDetailView.as_view(), name='category-detail'),
 
-    path('restaurants/<int:restaurant_pk>/categories/<int:category_pk>/items/', MenuItemListCreateView.as_view, name='item-list-create'),
+    path('restaurants/<int:restaurant_pk>/categories/<int:category_pk>/items/', MenuItemListCreateView.as_view(), name='item-list-create'),
     path('restaurants/<int:restaurant_pk>/categories/<int:category_pk>/items/<int:pk>/', MenuItemDetailView.as_view(), name='item-detail'),
-] 
+]

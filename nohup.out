@@ -1,0 +1,6 @@
+[2025-10-04 15:55:45 +0500] [15815] [INFO] Starting gunicorn 23.0.0
+[2025-10-04 15:55:45 +0500] [15815] [INFO] Listening at: http://0.0.0.0:10000 (15815)
+[2025-10-04 15:55:45 +0500] [15815] [INFO] Using worker: sync
+[2025-10-04 15:55:45 +0500] [15833] [INFO] Booting worker with pid: 15833
+[2025-10-04 15:55:45 +0500] [15839] [INFO] Booting worker with pid: 15839
+[2025-10-04 15:55:45 +0500] [15840] [INFO] Booting worker with pid: 15840

@@ -27,14 +27,9 @@ load_dotenv(BASE_DIR / '.env')
 SECRET_KEY = 'django-insecure-5w^-d-e2*&q&g_#5%sbo9xb8qh10e-6yyl)8revnjk@pf@1bwy'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
-ALLOWED_HOSTS = [
-    "localhost",
-    "127.0.0.1",
-    "online-menu-v2.onrender.com",
-]
-
+ALLOWED_HOSTS = ['*']
 
 # Application definition
 
@@ -173,7 +168,7 @@ REST_FRAMEWORK = {
 
 #Simple JWT
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=int(os.getenv('ACCESS_TOKEN_MINUTES', '60'))),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=int(os.getenv('ACCESS_TOKEN_MINUTES', '90'))),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=int(os.getenv('REFRESH_TOKEN_DAYS', '7'))),
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
