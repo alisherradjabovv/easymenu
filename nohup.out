@@ -4,3 +4,18 @@
 [2025-10-04 15:55:45 +0500] [15833] [INFO] Booting worker with pid: 15833
 [2025-10-04 15:55:45 +0500] [15839] [INFO] Booting worker with pid: 15839
 [2025-10-04 15:55:45 +0500] [15840] [INFO] Booting worker with pid: 15840
+[2025-10-11 14:02:19 +0500] [15815] [ERROR] Worker (pid:15840) was sent SIGHUP!
+[2025-10-11 14:02:19 +0500] [15815] [ERROR] Worker (pid:15839) was sent SIGHUP!
+[2025-10-11 14:02:19 +0500] [15815] [ERROR] Worker (pid:15833) was sent SIGHUP!
+[2025-10-11 14:02:19 +0500] [69512] [INFO] Booting worker with pid: 69512
+[2025-10-11 14:02:19 +0500] [69513] [INFO] Booting worker with pid: 69513
+[2025-10-11 14:02:19 +0500] [69514] [INFO] Booting worker with pid: 69514
+[2025-10-11 14:02:20 +0500] [15815] [INFO] Handling signal: hup
+[2025-10-11 14:02:20 +0500] [15815] [INFO] Hang up: Master
+[2025-10-11 14:02:20 +0500] [69515] [INFO] Booting worker with pid: 69515
+[2025-10-11 14:02:20 +0500] [69516] [INFO] Booting worker with pid: 69516
+[2025-10-11 14:02:20 +0500] [69517] [INFO] Booting worker with pid: 69517
+[2025-10-11 09:02:20 +0000] [69513] [INFO] Worker exiting (pid: 69513)
+[2025-10-11 09:02:20 +0000] [69514] [INFO] Worker exiting (pid: 69514)
+[2025-10-11 09:02:20 +0000] [69512] [INFO] Worker exiting (pid: 69512)
+[2025-10-11 14:02:20 +0500] [15815] [ERROR] Worker (pid:69514) was sent SIGTERM!

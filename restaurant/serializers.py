@@ -1,4 +1,6 @@
 from rest_framework import serializers
+from drf_extra_fields.fields import Base64ImageField
+import mimetypes
 from django.contrib.auth import get_user_model
 from .models import Restaurant, MenuCategory, MenuItem, Profile
 from django.core.files.base import ContentFile
@@ -16,36 +18,83 @@ class ProfileSerializer(serializers.ModelSerializer):
 
 
 class MenuItemSerializer(serializers.ModelSerializer):
-    categories = serializers.PrimaryKeyRelatedField(
-        many=True,
-        queryset=MenuCategory.objects.all()
-    )
-    # Optional single category shortcut for writes
-    category = serializers.PrimaryKeyRelatedField(
-        queryset=MenuCategory.objects.all(), write_only=True, required=False, allow_null=True
+    image = serializers.CharField(required=False, allow_blank=True, allow_null=True)
+    categories = serializers.PrimaryKeyRelatedField(many=True, read_only=True)
+    category_id = serializers.PrimaryKeyRelatedField(
+        queryset=MenuCategory.objects.all(), write_only=True, required=False
     )
     class Meta:
         model = MenuItem
-        fields = ['id', 'name', 'description', 'price', 'image', 'categories', 'is_available', 'preparation_time', 'created_at', 'updated_at']
-        read_only_fields = ['id', 'created_at', 'updated_at']
+        fields = ['id', 'name', 'description', 'price', 'image', 'categories', 'category_id', 'is_available', 'preparation_time', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'categories', 'created_at', 'updated_at']
 
-    def validate_categories(self, value):
+    def validate_category_id(self, value):
         request = self.context.get('request')
-        # Login qilmagan yoki profil yo'q bo'lsa cheklov yo'q
         if not request or not request.user.is_authenticated:
             return value
         try:
             profile = request.user.profile
         except Profile.DoesNotExist:
             return value
-        # Restaurant admin faqat o'z restoranining kategoriyalarini ishlata oladi
         if profile.role == 'RESTAURANTADMIN':
-            for category in value:
-                if category.restaurant.owner != request.user:
-                    raise serializers.ValidationError(
-                        "Kategoriya sizning restoraningizga tegishli emas."
-                    )
+            if value.restaurant.owner != request.user:
+                raise serializers.ValidationError(
+                    "Kategoriya sizning restoraningizga tegishli emas."
+                )
         return value
+
+    def _decode_base64_image(self, image_data):
+        if not image_data:
+            return None
+        if isinstance(image_data, str) and image_data.startswith('data:image'):
+            try:
+                header, b64data = image_data.split(',')
+            except ValueError:
+                raise serializers.ValidationError({"image": "Noto'g'ri data URL format."})
+            try:
+                mime = header.split(':', 1)[1].split(';', 1)[0]
+                ext = mime.split('/')[-1] or 'jpg'
+            except Exception:
+                ext = 'jpg'
+        else:
+            b64data = image_data
+            ext = 'jpg'
+        try:
+            decoded = base64.b64decode(b64data)
+        except Exception:
+            raise serializers.ValidationError({"image": "Base64 dekodlashda xato."})
+        file_name = f"{uuid.uuid4()}.{ext}"
+        return ContentFile(decoded, name=file_name)
+
+    def create(self, validated_data):
+        category = validated_data.pop('category_id', None)
+        image_data = validated_data.pop('image', None)
+        if image_data:
+            validated_data['image'] = self._decode_base64_image(image_data)
+        item = super().create(validated_data)
+        if category:
+            item.categories.add(category)
+        return item
+
+    def update(self, instance, validated_data):
+        image_data = validated_data.pop('image', None)
+        if image_data is not None:
+            if image_data == '' or image_data is False:
+                instance.image = None
+            else:
+                instance.image = self._decode_base64_image(image_data)
+        return super().update(instance, validated_data)
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        if instance.image:
+            try:
+                with open(instance.image.path, 'rb') as image_file:
+                    base64_data = base64.b64encode(image_file.read()).decode('utf-8')
+                    representation['image'] = f"data:image/jpeg;base64,{base64_data}"
+            except Exception:
+                pass
+        return representation
 
 class MenuCategorySerializer(serializers.ModelSerializer):
     items = MenuItemSerializer(many=True, read_only=True)
@@ -61,10 +110,6 @@ class MenuCategorySerializer(serializers.ModelSerializer):
         name = data.get('name')
         if MenuCategory.objects.filter(restaurant=restaurant, name=name).exists():
             raise serializers.ValidationError({"name": "Bu nomdagi kategoriya bu restaran uchun allaqachon mavjud."})
-        image = data.get('image')
-        if image:
-            if not re.match('^data:image/[a-z]+;base64,[a-zA-Z0-9+/=]+$', image):
-                raise serializers.ValidationError({"image":"No'togri Rasm Base 64 formatida rasm "})
         return data
     
     def to_representation(self, instance):
@@ -78,18 +123,23 @@ class MenuCategorySerializer(serializers.ModelSerializer):
     def create(self, validated_data):
         image = validated_data.pop('image', None)
         if image:
-            if ',' in image:
-                image = image.split(',')[1]
             try:
-                decoded_file = base64.b64decode(image)
-                file_extension = 'jpg'
-                file_name = f"{uuid.uuid4()}.{file_extension}"
+                if isinstance(image, str) and image.startswith('data:image') and ',' in image:
+                    header, b64data = image.split(',', 1)
+                    try:
+                        mime = header.split(':', 1)[1].split(';', 1)[0]
+                        ext = mime.split('/')[-1] or 'jpg'
+                    except Exception:
+                        ext = 'jpg'
+                else:
+                    b64data = image
+                    ext = 'jpg'
+                decoded_file = base64.b64decode(b64data)
+                file_name = f"{uuid.uuid4()}.{ext}"
                 validated_data['image'] = ContentFile(decoded_file, name=file_name)
-            except Exception as e:
-                raise serializers.ValidationError({"image": f"Rasmni base64 dan aylantirishda xato "})
+            except Exception:
+                raise serializers.ValidationError({"image": "Rasmni base64 dan aylantirishda xato"})
         return super().create(validated_data)
-    
-            
 
 class RestaurantSerializer(serializers.ModelSerializer):
     owner = ProfileSerializer(read_only=True)
@@ -138,12 +188,7 @@ class CreateRestaurantSerializer(serializers.ModelSerializer):
 
         username = validated_data.pop('owner_username')
         password = validated_data.pop('password')
-
-        # user, created = User.objects.get_or_create(username=username)
-        # if created:
-        #     user.set_password(password)
-        #     user.save()
-
+        
         new_admin, created = User.objects.get_or_create(
             username=username,
             defaults={"password": password}
@@ -164,7 +209,6 @@ class CreateRestaurantSerializer(serializers.ModelSerializer):
             ext = format.split("/")[-1]
             logo_file = ContentFile(base64.b64decode(imgstr), name=f"logo.{ext}")
 
-        # restoran yaratish
         restaurant = Restaurant.objects.create(
             owner=new_admin,
             logo=logo_file,
