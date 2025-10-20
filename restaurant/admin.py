@@ -1,13 +1,11 @@
 from django.contrib import admin
 from .models import Profile, Restaurant, MenuCategory, MenuItem
 
-# MenuCategory Inline (restoran ichida kategoriyalarni ko'rsatish uchun)
 class MenuCategoryInline(admin.TabularInline):
     model = MenuCategory
     extra = 1
     fields = ('name', 'order', 'is_active')
 
-# Restaurant Admin (soddalashtirildi, faqat zarur qismlar saqlangan)
 @admin.register(Restaurant)
 class RestaurantAdmin(admin.ModelAdmin):
     list_display = ('name', 'owner', 'phone_number', 'is_active', 'created_at')
@@ -29,7 +27,6 @@ class RestaurantAdmin(admin.ModelAdmin):
             return qs.filter(owner=request.user)
         return qs
 
-# MenuCategory Admin (soddalashtirildi, ManyToMany uchun inline olib tashlandi)
 @admin.register(MenuCategory)
 class MenuCategoryAdmin(admin.ModelAdmin):
     list_display = ('name', 'restaurant', 'order', 'is_active')
@@ -53,7 +50,6 @@ class MenuCategoryAdmin(admin.ModelAdmin):
             obj.restaurant = request.user.owned_restaurants.first()
         super().save_model(request, obj, form, change)
 
-# MenuItem Admin (ManyToMany categories ga moslashtirildi, soddalashtirildi)
 @admin.register(MenuItem)
 class MenuItemAdmin(admin.ModelAdmin):
     list_display = ('name', 'price', 'is_available', 'preparation_time', 'created_at')
@@ -74,7 +70,6 @@ class MenuItemAdmin(admin.ModelAdmin):
             return qs.filter(categories__restaurant__owner=request.user).distinct()
         return qs
 
-# Profile Admin (zarur bo'lsa qo'shilgan, soddalashtirildi)
 @admin.register(Profile)
 class ProfileAdmin(admin.ModelAdmin):
     list_display = ('user', 'role')
