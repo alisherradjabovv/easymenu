@@ -1,2 +1,6 @@
+__pycache__
+*.pyc
+*.pyo
+.git
 .env
-.env # ignore qilamiz
+media/.env

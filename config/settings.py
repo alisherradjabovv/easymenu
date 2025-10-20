@@ -27,7 +27,7 @@ load_dotenv(BASE_DIR / '.env')
 SECRET_KEY = 'django-insecure-5w^-d-e2*&q&g_#5%sbo9xb8qh10e-6yyl)8revnjk@pf@1bwy'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['*']
 
@@ -93,12 +93,11 @@ DATABASES = {
         'NAME': os.getenv('POSTGRES_DB', 'online_menu'),
         'USER': os.getenv('POSTGRES_USER', 'postgres'),
         'PASSWORD': os.getenv('POSTGRES_PASSWORD', ''),
-        'HOST': os.getenv('POSTGRES_HOST', 'localhost'),
+        'HOST': os.getenv('POSTGRES_HOST', 'db'),
         'PORT': os.getenv('POSTGRES_PORT', '5432'),
     }
 }
 
-# Allow easy local development fallback to SQLite when no Postgres available
 if os.getenv('USE_SQLITE', '0') == '1':
     DATABASES['default'] = {
         'ENGINE': 'django.db.backends.sqlite3',
@@ -166,18 +165,15 @@ REST_FRAMEWORK = {
     ],
 }
 
-#Simple JWT
 SIMPLE_JWT = {
     'ACCESS_TOKEN_LIFETIME': timedelta(minutes=int(os.getenv('ACCESS_TOKEN_MINUTES', '90'))),
     'REFRESH_TOKEN_LIFETIME': timedelta(days=int(os.getenv('REFRESH_TOKEN_DAYS', '7'))),
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
-# CORS
 CORS_ALLOWED_ORIGINS = os.getenv('CORS_ALLOWED_ORIGINS', '') .split(',') if os.getenv('CORS_ALLOWED_ORIGINS') else []
 CORS_ALLOW_ALL_ORIGINS = os.getenv('CORS_ALLOW_ALL_ORIGINS', '1') == '1'
 
-# drf-spectacular
 SPECTACULAR_SETTINGS = {
     'TITLE': 'Online Menu API',
     'DESCRIPTION': 'REST API for restaurants and menus',

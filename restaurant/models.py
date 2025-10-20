@@ -31,7 +31,7 @@ class MenuCategory(models.Model):
     )
     order = models.IntegerField(default=0, help_text="Kategoriya tartibi")
     is_active = models.BooleanField(default=True)
-    
+
 
     class Meta:
         ordering = ['order', 'id']
@@ -59,7 +59,7 @@ class MenuItem(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
-
+ 
     class Meta:
         ordering = ['name']
 
