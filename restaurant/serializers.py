@@ -1,11 +1,14 @@
 from rest_framework import serializers
-from django.contrib.auth import get_user_model
+from django.contrib.auth import authenticate, get_user_model
 from django.core.files.base import ContentFile
+from rest_framework_simplejwt.tokens import RefreshToken
 from .models import Restaurant, MenuCategory, MenuItem, Profile
 import base64
 import mimetypes
 import uuid
 import filetype
+
+User = get_user_model()
 
 ALLOWED_IMAGE_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
 MAX_IMAGE_BYTES = 5 * 1024 * 1024
@@ -68,6 +71,53 @@ def get_image_representation(instance_image):
             return f"data:{mime};base64,{base64_data}"
     except Exception:
         return None
+
+class UserSerializer(serializers.ModelSerializer):
+    role = serializers.SerializerMethodField()
+
+    class Meta:
+        model = User
+        fields = ("username", "role")
+
+    def get_role(self, obj):
+        try:
+            return obj.profile.role
+        except Profile.DoesNotExist:
+            return None
+
+
+class LoginSerializer(serializers.Serializer):
+    username = serializers.CharField(write_only=True)
+    password = serializers.CharField(write_only=True, style={"input_type": "password"})
+
+    def validate(self, attrs):
+        username = attrs.get("username")
+        password = attrs.get("password")
+
+        if not username or not password:
+            raise serializers.ValidationError("Iltimos, login va parolni kiriting.")
+
+        user = authenticate(username=username, password=password)
+        if not user:
+            raise serializers.ValidationError("Login yoki parol xato.")
+
+        attrs["user"] = user
+        return attrs
+
+
+class TokenSerializer(serializers.Serializer):
+    access = serializers.CharField()
+    refresh = serializers.CharField()
+
+    @classmethod
+    def get_token_for_user(cls, user):
+        refresh = RefreshToken.for_user(user)
+        return {
+            "username": user.username,
+            "role": user.profile.role if hasattr(user, 'profile') else None,
+            "access": str(refresh.access_token),
+            "refresh": str(refresh),
+        }
 
 class ProfileSerializer(serializers.ModelSerializer):
     user = serializers.PrimaryKeyRelatedField(read_only=True)
@@ -215,7 +265,7 @@ class UpdateRestaurantSerializer(serializers.ModelSerializer):
             instance.owner.save() 
         instance.save()  
         return instance 
-    
+
 class CreateRestaurantSerializer(serializers.ModelSerializer):
     owner_username = serializers.CharField(write_only=True, required=True)
     password = serializers.CharField(write_only=True, required=True)

@@ -1,14 +1,27 @@
 from django.shortcuts import get_object_or_404
 from .models import Restaurant, MenuCategory, MenuItem
-from rest_framework import generics, permissions
+from rest_framework import generics, permissions, status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.response import Response
 from .permissions import IsRestaurantAdmin, IsSuperAdmin
 from .serializers import (
     ProfileSerializer, MenuItemSerializer, MenuCategorySerializer,
-    RestaurantSerializer, CreateRestaurantSerializer, UpdateRestaurantSerializer, RestaurantListSerializer
+    RestaurantSerializer, CreateRestaurantSerializer, UpdateRestaurantSerializer, RestaurantListSerializer,
+    LoginSerializer, TokenSerializer
 )
 from rest_framework.generics import (
     ListAPIView, CreateAPIView, RetrieveAPIView, ListCreateAPIView, UpdateAPIView, DestroyAPIView
 )
+
+@api_view(['POST'])
+@permission_classes([permissions.AllowAny])
+def login_view(request):
+    serializer = LoginSerializer(data=request.data)
+    if serializer.is_valid():
+        user = serializer.validated_data['user']
+        token_data = TokenSerializer.get_token_for_user(user)
+        return Response(token_data, status=status.HTTP_200_OK)
+    return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 class RestaurantListView(ListAPIView):
     queryset = Restaurant.objects.all()
