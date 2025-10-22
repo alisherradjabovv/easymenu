@@ -1,10 +1,13 @@
 from django.contrib import admin
+from django import forms
 from .models import Profile, Restaurant, MenuCategory, MenuItem
+
 
 class MenuCategoryInline(admin.TabularInline):
     model = MenuCategory
     extra = 1
     fields = ('name', 'order', 'is_active')
+
 
 @admin.register(Restaurant)
 class RestaurantAdmin(admin.ModelAdmin):
@@ -27,6 +30,7 @@ class RestaurantAdmin(admin.ModelAdmin):
             return qs.filter(owner=request.user)
         return qs
 
+
 @admin.register(MenuCategory)
 class MenuCategoryAdmin(admin.ModelAdmin):
     list_display = ('name', 'restaurant', 'order', 'is_active')
@@ -39,39 +43,25 @@ class MenuCategoryAdmin(admin.ModelAdmin):
         ('Status', {'fields': ('is_active',)}),
     )
 
-    def get_queryset(self, request):
-        qs = super().get_queryset(request)
+    def get_fieldsets(self, request, obj=None):
+        """RESTAURANTADMIN uchun restaurant maydonini yashirish"""
+        fieldsets = super().get_fieldsets(request, obj)
         if hasattr(request.user, 'profile') and request.user.profile.role == 'RESTAURANTADMIN':
-            return qs.filter(restaurant__owner=request.user)
-        return qs
+            new_fieldsets = []
+            for name, options in fieldsets:
+                fields = list(options['fields'])
+                if 'restaurant' in fields:
+                    fields.remove('restaurant')
+                options = options.copy()
+                options['fields'] = tuple(fields)
+                new_fieldsets.append((name, options))
+            return new_fieldsets
+        return fieldsets
 
     def save_model(self, request, obj, form, change):
-        if not change and hasattr(request.user, 'profile') and request.user.profile.role == 'RESTAURANTADMIN':
-            obj.restaurant = request.user.owned_restaurants.first()
-        super().save_model(request, obj, form, change)
-
-@admin.register(MenuItem)
-class MenuItemAdmin(admin.ModelAdmin):
-    list_display = ('name', 'price', 'is_available', 'preparation_time', 'created_at')
-    list_filter = ('is_available', 'categories__restaurant')
-    search_fields = ('name', 'description', 'categories__name')
-    list_editable = ('is_available', 'price')
-    readonly_fields = ('created_at', 'updated_at')
-
-    fieldsets = (
-        ('Ovqat ma\'lumotlari', {'fields': ('name', 'categories', 'description', 'price')}),
-        ('Rasm va holat', {'fields': ('image', 'is_available', 'preparation_time')}),
-        ('Sana', {'fields': ('created_at', 'updated_at'), 'classes': ('collapse',)}),
-    )
-
-    def get_queryset(self, request):
-        qs = super().get_queryset(request)
+        """RESTAURANTADMIN uchun restaurantni avtomatik biriktirish"""
         if hasattr(request.user, 'profile') and request.user.profile.role == 'RESTAURANTADMIN':
-            return qs.filter(categories__restaurant__owner=request.user).distinct()
-        return qs
-
-@admin.register(Profile)
-class ProfileAdmin(admin.ModelAdmin):
-    list_display = ('user', 'role')
-    list_filter = ('role',)
-    search_fields = ('user__username',)
+            owned_restaurant = request.user.owned_restaurants.first()
+            if owned_restaurant:
+                obj.restaurant = owned_restaurant
+        super().save_model(request, obj, form, change)
