@@ -192,10 +192,10 @@ CSRF_TRUSTED_ORIGINS = [
     'http://menu.startpetrol.uz',
 ]
 
-# CSRF Settings - TO'LIQ O'CHIRIB QO'YAMIZ
-CSRF_COOKIE_SECURE = False
-CSRF_COOKIE_HTTPONLY = False
-CSRF_COOKIE_SAMESITE = 'Lax'
+# CSRF Settings - Development va Production uchun
+CSRF_COOKIE_SECURE = os.getenv('CSRF_COOKIE_SECURE', 'False').lower() == 'true'
+CSRF_COOKIE_HTTPONLY = os.getenv('CSRF_COOKIE_HTTPONLY', 'False').lower() == 'true'
+CSRF_COOKIE_SAMESITE = os.getenv('CSRF_COOKIE_SAMESITE', 'Lax')
 CSRF_USE_SESSIONS = False
 
 # MIDDLEWARE - CSRF MIDDLEWARE'NI O'CHIRIB QO'YAMIZ
