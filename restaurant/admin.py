@@ -11,11 +11,12 @@ class MenuCategoryInline(admin.TabularInline):
 
 @admin.register(Restaurant)
 class RestaurantAdmin(admin.ModelAdmin):
-    list_display = ('name', 'owner', 'phone_number', 'is_active', 'created_at')
-    list_filter = ('is_active', 'created_at')
-    search_fields = ('name', 'owner__username', 'address')
+    list_display = ('name', 'owner', 'description', 'address', 'phone_number', 'logo', 'is_active', 'created_at', 'updated_at')
+    list_filter = ('is_active', 'created_at', 'updated_at', 'owner__profile__role')
+    search_fields = ('name', 'owner__username', 'address', 'phone_number', 'description')
     inlines = [MenuCategoryInline]
     readonly_fields = ('created_at', 'updated_at')
+    list_editable = ('is_active',)
 
     fieldsets = (
         ('Umumiy ma\'lumotlar', {'fields': ('name', 'owner', 'description')}),
@@ -33,13 +34,13 @@ class RestaurantAdmin(admin.ModelAdmin):
 
 @admin.register(MenuCategory)
 class MenuCategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'restaurant', 'order', 'is_active')
-    list_filter = ('restaurant', 'is_active')
+    list_display = ('name', 'image', 'restaurant', 'order', 'is_active')
+    list_filter = ('restaurant', 'is_active', 'order')
     search_fields = ('name', 'restaurant__name')
     list_editable = ('order', 'is_active')
 
     fieldsets = (
-        ('Kategoriya ma\'lumotlari', {'fields': ('name', 'restaurant', 'order')}),
+        ('Kategoriya ma\'lumotlari', {'fields': ('name', 'image', 'restaurant', 'order')}),
         ('Status', {'fields': ('is_active',)}),
     )
 
@@ -65,3 +66,48 @@ class MenuCategoryAdmin(admin.ModelAdmin):
             if owned_restaurant:
                 obj.restaurant = owned_restaurant
         super().save_model(request, obj, form, change)
+
+
+@admin.register(MenuItem)
+class MenuItemAdmin(admin.ModelAdmin):
+    list_display = ('name', 'description', 'price', 'image', 'categories', 'is_available', 'preparation_time', 'created_at', 'updated_at')
+    list_filter = ('is_available', 'categories__restaurant', 'created_at', 'updated_at', 'preparation_time')
+    search_fields = ('name', 'description', 'categories__name')
+    list_editable = ('is_available', 'preparation_time')
+    filter_horizontal = ('categories',)
+    readonly_fields = ('created_at', 'updated_at')
+
+    fieldsets = (
+        ('Ovqat ma\'lumotlari', {'fields': ('name', 'description', 'price')}),
+        ('Kategoriyalar', {'fields': ('categories',)}),
+        ('Rasm va vaqt', {'fields': ('image', 'preparation_time')}),
+        ('Status va sana', {'fields': ('is_available', 'created_at', 'updated_at'), 'classes': ('collapse',)}),
+    )
+
+    def get_queryset(self, request):
+        qs = super().get_queryset(request)
+        if hasattr(request.user, 'profile') and request.user.profile.role == 'RESTAURANTADMIN':
+            owned_restaurant = request.user.owned_restaurants.first()
+            if owned_restaurant:
+                return qs.filter(categories__restaurant=owned_restaurant).distinct()
+        return qs
+
+
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ('user', 'role')
+    list_filter = ('role',)
+    search_fields = ('user__username', 'user__email')
+    readonly_fields = ('user',)
+
+    fieldsets = (
+        ('Foydalanuvchi ma\'lumotlari', {'fields': ('user', 'role')}),
+    )
+
+    def has_add_permission(self, request):
+        """Profile qo'shishni cheklash - User model orqali boshqariladi"""
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        """Profile o'chirishni cheklash"""
+        return False

@@ -13,8 +13,8 @@ services:
       timeout: 5s
       retries: 10
 
-  web:
-    container_name: online-menu-web
+  backend:
+    container_name: online-menu-backend
     restart: unless-stopped
     build:
       context: .
