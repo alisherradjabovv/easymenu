@@ -17,33 +17,28 @@ services:
     container_name: online-menu-backend
     restart: unless-stopped
     build:
-      context: ./backend
+      context: .
     depends_on:
       db:
         condition: service_healthy
     environment:
       SECRET_KEY: ${SECRET_KEY:-dev-secret}
       DEBUG: ${DEBUG:-1}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
       POSTGRES_DB: ${POSTGRES_DB:-online_menu}
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
       POSTGRES_HOST: db
       POSTGRES_PORT: "5432"
       CORS_ALLOW_ALL_ORIGINS: ${CORS_ALLOW_ALL_ORIGINS:-1}
+      CSRF_COOKIE_SECURE: ${CSRF_COOKIE_SECURE:-false}
+      CSRF_COOKIE_HTTPONLY: ${CSRF_COOKIE_HTTPONLY:-false}
+      CSRF_COOKIE_SAMESITE: ${CSRF_COOKIE_SAMESITE:-Lax}
     ports:
       - "10012:8000"
     volumes:
-      - ./backend/media:/app/media
-
-  frontend:
-    container_name: online-menu-frontend
-    restart: unless-stopped
-    build:
-      context: ./frontend
-    ports:
-      - "10011:80"
-    depends_on:
-      - backend
+      - ./media:/app/media
 
 volumes:
   pgdata:
+    driver: local

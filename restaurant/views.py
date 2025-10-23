@@ -1,4 +1,6 @@
 from django.shortcuts import get_object_or_404
+from django.views.decorators.csrf import csrf_exempt
+from django.utils.decorators import method_decorator
 from .models import Restaurant, MenuCategory, MenuItem
 from rest_framework import generics, permissions, status
 from rest_framework.decorators import api_view, permission_classes
@@ -15,6 +17,7 @@ from rest_framework.generics import (
 
 @api_view(['POST'])
 @permission_classes([permissions.AllowAny])
+@csrf_exempt
 def login_view(request):
     serializer = LoginSerializer(data=request.data)
     if serializer.is_valid():
@@ -23,33 +26,39 @@ def login_view(request):
         return Response(token_data, status=status.HTTP_200_OK)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
+@method_decorator(csrf_exempt, name='dispatch')
 class RestaurantListView(ListAPIView):
     queryset = Restaurant.objects.all()
     serializer_class = RestaurantListSerializer
     permission_classes = [permissions.AllowAny]
 
+@method_decorator(csrf_exempt, name='dispatch')
 class RestaurantDetailView(RetrieveAPIView):
     queryset = Restaurant.objects.all()
     serializer_class = RestaurantSerializer
     permission_classes = [permissions.AllowAny]
 
+@method_decorator(csrf_exempt, name='dispatch')
 class CreateRestaurantView(CreateAPIView):
     queryset = Restaurant.objects.all()
     serializer_class = CreateRestaurantSerializer
     permission_classes = [IsSuperAdmin]
 
+@method_decorator(csrf_exempt, name='dispatch')
 class RestaurantUpdateView(UpdateAPIView):
     queryset = Restaurant.objects.all()
     serializer_class = UpdateRestaurantSerializer
     permission_classes = [IsSuperAdmin]
     lookup_field = 'pk'
 
+@method_decorator(csrf_exempt, name='dispatch')
 class RestaurantDestroyView(DestroyAPIView):
     queryset = Restaurant.objects.all()
     serializer_class = RestaurantSerializer
     permission_classes = [IsSuperAdmin]
     lookup_field = 'pk'
 
+@method_decorator(csrf_exempt, name='dispatch')
 class MenuCategoryListCreateView(ListCreateAPIView):
     serializer_class = MenuCategorySerializer
 
@@ -66,11 +75,13 @@ class MenuCategoryListCreateView(ListCreateAPIView):
         restaurant = get_object_or_404(Restaurant, pk=self.kwargs['restaurant_pk'])
         serializer.save(restaurant=restaurant)
 
+@method_decorator(csrf_exempt, name='dispatch')
 class MenuCategoryDetailView(RetrieveAPIView):
     queryset = MenuCategory.objects.all()
     serializer_class = MenuCategorySerializer
     permission_classes = [permissions.AllowAny]
 
+@method_decorator(csrf_exempt, name='dispatch')
 class MenuItemListCreateView(ListCreateAPIView):
     serializer_class = MenuItemSerializer
 
@@ -88,6 +99,7 @@ class MenuItemListCreateView(ListCreateAPIView):
         item = serializer.save()
         item.categories.add(category)
 
+@method_decorator(csrf_exempt, name='dispatch')
 class MenuItemDetailView(RetrieveAPIView):
     queryset = MenuItem.objects.all()
     serializer_class = MenuItemSerializer
