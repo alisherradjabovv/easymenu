@@ -70,7 +70,7 @@ class MenuCategoryAdmin(admin.ModelAdmin):
 
 @admin.register(MenuItem)
 class MenuItemAdmin(admin.ModelAdmin):
-    list_display = ('name', 'description', 'price', 'image', 'categories', 'is_available', 'preparation_time', 'created_at', 'updated_at')
+    list_display = ('name', 'description', 'price', 'image', 'get_categories', 'is_available', 'preparation_time', 'created_at', 'updated_at')
     list_filter = ('is_available', 'categories__restaurant', 'created_at', 'updated_at', 'preparation_time')
     search_fields = ('name', 'description', 'categories__name')
     list_editable = ('is_available', 'preparation_time')
@@ -83,6 +83,11 @@ class MenuItemAdmin(admin.ModelAdmin):
         ('Rasm va vaqt', {'fields': ('image', 'preparation_time')}),
         ('Status va sana', {'fields': ('is_available', 'created_at', 'updated_at'), 'classes': ('collapse',)}),
     )
+
+    def get_categories(self, obj):
+        """Kategoriyalarni ko'rsatish uchun"""
+        return ", ".join([c.name for c in obj.categories.all()])
+    get_categories.short_description = 'Kategoriyalar'
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)
