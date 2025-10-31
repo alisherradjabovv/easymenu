@@ -1,0 +1,23 @@
+[Unit]
+Description=Gunicorn service for Django project
+After=network.target
+
+[Service]
+User=admin
+Group=www-data
+WorkingDirectory=/home/admin/online-menu
+ExecStart=/home/admin/online-menu/venv/bin/gunicorn --workers 3 --bind 0.0.0.0:10000 config.wsgi:application
+
+[Install]
+WantedBy=multi-user.target
+
+sudo systemctl daemon-reload
+sudo systemctl start gunicorn
+sudo systemctl enable gunicorn
+
+
+
+
+
+x
+
