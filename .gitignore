@@ -1,0 +1,12 @@
+__pycache__
+*.pyc
+*.pyo
+.git
+.env
+media/.env
+
+# OS junk
+.DS_Store
+# merge temp dirs
+backend~*
+frontend~*
