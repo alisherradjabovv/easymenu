@@ -1,0 +1,154 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: #fff;
+  border: 1px solid #f3f4f6;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  height: 100%;
+  .edit {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 100%;
+    background: white;
+    position: absolute;
+    top: 5px;
+    right: 30px;
+    z-index: 11;
+  }
+  .delete {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 100%;
+    background: white;
+    position: absolute;
+    top: 30px;
+    right: 5px;
+    z-index: 11;
+  }
+  &:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.12);
+  }
+
+  img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    border-radius: 16px 16px 0 0;
+    transition: transform 0.3s ease;
+    z-index: 10;
+    &:hover {
+      transform: scale(1.05);
+    }
+  }
+
+  .box {
+    display: flex;
+    flex-direction: column;
+    padding: 16px;
+
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+
+      .stars {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 16px;
+        color: #fbbf24;
+      }
+
+      .delivery-time {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 14px;
+        color: #6b7280;
+      }
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #111827;
+    }
+
+    .description {
+      font-size: 16px;
+      color: #6b7280;
+      line-height: 1.6;
+      margin-bottom: auto;
+      min-height: 50px;
+    }
+
+    .line {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 8px;
+
+      .price {
+        font-size: 18px;
+        font-weight: 700;
+        color: #f59e0b;
+      }
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .card {
+    .box {
+      .title {
+        font-size: 18px;
+      }
+      .description {
+        font-size: 14px;
+      }
+      .item .stars {
+        font-size: 16px;
+      }
+      .item .delivery-time {
+        font-size: 16px;
+      }
+      .line .price {
+        font-size: 18px;
+      }
+    }
+  }
+}
+
+@media (max-width: 400px) {
+  .card {
+    .box {
+      .title {
+        font-size: 18px;
+      }
+      .description {
+        font-size: 14px;
+      }
+      .item .stars {
+        font-size: 16px;
+      }
+      .item .delivery-time {
+        font-size: 16px;
+      }
+      .line .price {
+        font-size: 18px;
+      }
+    }
+  }
+}
