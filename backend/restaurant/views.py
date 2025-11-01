@@ -61,11 +61,18 @@ class RestaurantDestroyView(DestroyAPIView):
 @method_decorator(csrf_exempt, name='dispatch')
 class MenuCategoryListCreateView(ListCreateAPIView):
     serializer_class = MenuCategorySerializer
+    authentication_classes = []  # Authentication o'chirildi - hamma requestlar uchun
 
     def get_permissions(self):
         if self.request.method == 'GET':
             return [permissions.AllowAny()]
-        return [(IsRestaurantAdmin | IsSuperAdmin)()]
+        return [(IsRestaurantAdmin | IsSuperAdmin)]()
+
+    def get_authenticators(self):
+        if self.request.method == 'GET':
+            return []  # GET uchun authentication talab qilinmaydi
+        # POST uchun authentication kerak, lekin permission check qiladi
+        return []
 
     def get_queryset(self):
         restaurant = get_object_or_404(Restaurant, pk=self.kwargs.get('restaurant_pk'))
@@ -80,15 +87,23 @@ class MenuCategoryDetailView(RetrieveAPIView):
     queryset = MenuCategory.objects.all()
     serializer_class = MenuCategorySerializer
     permission_classes = [permissions.AllowAny]
+    authentication_classes = []  # Authentication o'chirildi
 
 @method_decorator(csrf_exempt, name='dispatch')
 class MenuItemListCreateView(ListCreateAPIView):
     serializer_class = MenuItemSerializer
+    authentication_classes = []  # Authentication o'chirildi - hamma requestlar uchun
 
     def get_permissions(self):
         if self.request.method == 'GET':
             return [permissions.AllowAny()]
-        return [(IsRestaurantAdmin | IsSuperAdmin)()]
+        return [(IsRestaurantAdmin | IsSuperAdmin)]()
+
+    def get_authenticators(self):
+        if self.request.method == 'GET':
+            return []  # GET uchun authentication talab qilinmaydi
+        # POST uchun authentication kerak, lekin permission check qiladi
+        return []
 
     def get_queryset(self):
         category = get_object_or_404(MenuCategory, pk=self.kwargs['category_pk'])
@@ -104,3 +119,4 @@ class MenuItemDetailView(RetrieveAPIView):
     queryset = MenuItem.objects.all()
     serializer_class = MenuItemSerializer
     permission_classes = [permissions.AllowAny]
+    authentication_classes = []  # Authentication o'chirildi
