@@ -11,18 +11,20 @@ export default function Home() {
   const { id } = useParams();
 
   useEffect(() => {
-    if (!sessionStorage.getItem("id")) {
-      sessionStorage.setItem("id", id);
+    const validParamId = id && id !== "null" ? id : null;
+    if (validParamId) {
+      sessionStorage.setItem("id", validParamId);
     }
   }, []);
 
   useEffect(() => {
-    const storedId = sessionStorage.getItem("id");
+    const rawStoredId = sessionStorage.getItem("id");
+    const storedId = rawStoredId && rawStoredId !== "null" ? rawStoredId : null;
     const homePath = `/restaurants/${storedId}`;
 
     if (
-      !location.pathname.startsWith("/restaurants") ||
-      location.pathname !== homePath
+      storedId && (!location.pathname.startsWith("/restaurants") ||
+      location.pathname !== homePath)
     ) {
       navigate(homePath, { replace: true });
     }

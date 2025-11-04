@@ -15,8 +15,10 @@ export default function Main() {
   const [delProduct, setDelProduct] = useState(false);
   const [items, setItems] = useState([]);
   const { id } = useParams();
-
-  const restaurantId = id || sessionStorage.getItem("id");
+  const paramId = id && id !== "null" ? id : null;
+  const stored = sessionStorage.getItem("id");
+  const storedId = stored && stored !== "null" ? stored : null;
+  const restaurantId = paramId || storedId;
   const categoryId = sessionStorage.getItem("categoryId");
 
   useEffect(() => {

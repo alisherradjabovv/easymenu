@@ -12,7 +12,7 @@ from .serializers import (
     LoginSerializer, TokenSerializer
 )
 from rest_framework.generics import (
-    ListAPIView, CreateAPIView, RetrieveAPIView, ListCreateAPIView, UpdateAPIView, DestroyAPIView
+    ListAPIView, CreateAPIView, RetrieveAPIView, ListCreateAPIView, UpdateAPIView, DestroyAPIView, RetrieveDestroyAPIView
 )
 
 @api_view(['POST'])
@@ -76,10 +76,19 @@ class MenuCategoryListCreateView(ListCreateAPIView):
         serializer.save(restaurant=restaurant)
 
 @method_decorator(csrf_exempt, name='dispatch')
-class MenuCategoryDetailView(RetrieveAPIView):
+class MenuCategoryDetailView(RetrieveDestroyAPIView):
     queryset = MenuCategory.objects.all()
     serializer_class = MenuCategorySerializer
-    permission_classes = [permissions.AllowAny]
+
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return [permissions.AllowAny()]
+        return [(IsRestaurantAdmin | IsSuperAdmin)()]
+
+    def get_queryset(self):
+        # Ensure category belongs to restaurant in URL
+        restaurant_pk = self.kwargs.get('restaurant_pk')
+        return MenuCategory.objects.filter(restaurant__pk=restaurant_pk)
 
 @method_decorator(csrf_exempt, name='dispatch')
 class MenuItemListCreateView(ListCreateAPIView):
@@ -91,16 +100,40 @@ class MenuItemListCreateView(ListCreateAPIView):
         return [(IsRestaurantAdmin | IsSuperAdmin)()]
 
     def get_queryset(self):
-        category = get_object_or_404(MenuCategory, pk=self.kwargs['category_pk'])
+        # Only items for the given restaurant/category pair
+        restaurant_pk = self.kwargs.get('restaurant_pk')
+        category = get_object_or_404(
+            MenuCategory,
+            pk=self.kwargs['category_pk'],
+            restaurant__pk=restaurant_pk,
+        )
         return MenuItem.objects.filter(categories=category)
 
     def perform_create(self, serializer):
-        category = get_object_or_404(MenuCategory, pk=self.kwargs['category_pk'])
+        restaurant_pk = self.kwargs.get('restaurant_pk')
+        category = get_object_or_404(
+            MenuCategory,
+            pk=self.kwargs['category_pk'],
+            restaurant__pk=restaurant_pk,
+        )
         item = serializer.save()
         item.categories.add(category)
 
 @method_decorator(csrf_exempt, name='dispatch')
-class MenuItemDetailView(RetrieveAPIView):
+class MenuItemDetailView(RetrieveDestroyAPIView):
     queryset = MenuItem.objects.all()
     serializer_class = MenuItemSerializer
-    permission_classes = [permissions.AllowAny]
+
+    def get_permissions(self):
+        if self.request.method == 'GET':
+            return [permissions.AllowAny()]
+        return [(IsRestaurantAdmin | IsSuperAdmin)()]
+
+    def get_queryset(self):
+        # Ensure item belongs to the category and restaurant in URL
+        restaurant_pk = self.kwargs.get('restaurant_pk')
+        category_pk = self.kwargs.get('category_pk')
+        return MenuItem.objects.filter(
+            categories__pk=category_pk,
+            categories__restaurant__pk=restaurant_pk,
+        ).distinct()

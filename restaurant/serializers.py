@@ -112,9 +112,16 @@ class TokenSerializer(serializers.Serializer):
     @classmethod
     def get_token_for_user(cls, user):
         refresh = RefreshToken.for_user(user)
+        try:
+            # If the user is a restaurant admin, return their restaurant id
+            from .models import Restaurant
+            restaurant_id = Restaurant.objects.filter(owner=user).values_list('id', flat=True).first()
+        except Exception:
+            restaurant_id = None
         return {
             "username": user.username,
             "role": user.profile.role if hasattr(user, 'profile') else None,
+            "restaurant_id": restaurant_id,
             "access": str(refresh.access_token),
             "refresh": str(refresh),
         }

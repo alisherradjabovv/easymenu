@@ -25,6 +25,10 @@ export default function Login() {
 
       localStorage.setItem("access", res.access);
       localStorage.setItem("refresh", res.refresh);
+      localStorage.setItem("token", res.access);
+      if (res.restaurant_id) {
+        sessionStorage.setItem("id", String(res.restaurant_id));
+      }
 
       setUser(
         {
@@ -39,7 +43,7 @@ export default function Login() {
       if (res.role === "RESTAURANTADMIN") {
         navigate("/min/admin");
       } else {
-        navigate("/");
+        navigate("/min/super-admin");
       }
     } catch (error) {
       console.error("Login xatosi:", error.response?.data || error.message);

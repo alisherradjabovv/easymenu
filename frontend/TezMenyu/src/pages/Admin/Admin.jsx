@@ -6,7 +6,7 @@ import Footer from "../../components/Footer/Footer";
 import ProductModal from "../../components/ProductModal/ProductModal";
 import DeleteCardModal from "../../components/DeleteCardModal/DeleteCardModal";
 import { CategoryAdd, CategoryEdit } from "../../constans/categories";
-import { getCategories } from "../../services/queries";
+import { getCategories, createCategory, deleteCategory } from "../../services/queries";
 import "./Admin.scss";
 
 export default function Admin({ setProducts }) {
@@ -14,10 +14,23 @@ export default function Admin({ setProducts }) {
   const [showAddCategory, setShowCategory] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
+  const [selectedCategoryId, setSelectedCategoryId] = useState(null);
 
   const navigate = useNavigate();
 
-  const restaurantId = 3;
+  const restaurantId = Number(sessionStorage.getItem("id"));
+  const handleAddCategory = async (formData) => {
+    try {
+      const name = formData?.add;
+      if (!name) return;
+      await createCategory(restaurantId, { name });
+      setShowCategory(false);
+      const updated = await getCategories(restaurantId);
+      setCategories(updated || []);
+    } catch (error) {
+      console.error("Kategoriya qo'shishda xato:", error.response?.data || error.message);
+    }
+  };
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -43,6 +56,7 @@ export default function Admin({ setProducts }) {
             arr={CategoryAdd}
             title={"Categoriya Qo‘shish"}
             setShowModal={setShowCategory}
+            onSubmit={handleAddCategory}
           />
         )}
         {editModal && (
@@ -53,7 +67,21 @@ export default function Admin({ setProducts }) {
           />
         )}
         {deleteModal && (
-          <DeleteCardModal onClose={() => setDeleteModal(false)} />
+          <DeleteCardModal
+            title={"Kategoriyani o‘chirish"}
+            onClose={() => setDeleteModal(false)}
+            onConfirm={async () => {
+              try {
+                if (!selectedCategoryId) return;
+                await deleteCategory(restaurantId, selectedCategoryId);
+                setDeleteModal(false);
+                const updated = await getCategories(restaurantId);
+                setCategories(updated || []);
+              } catch (e) {
+                console.error("Kategoriyani o'chirishda xato:", e.response?.data || e.message);
+              }
+            }}
+          />
         )}
 
         <div className="head">
@@ -71,8 +99,12 @@ export default function Admin({ setProducts }) {
                 image={cat.image}
                 title={cat.name}
                 onEdit={() => setEditModal(true)}
-                onDelete={() => setDeleteModal(true)}
+                onDelete={() => {
+                  setSelectedCategoryId(cat.id);
+                  setDeleteModal(true);
+                }}
                 onOpen={() => {
+                  sessionStorage.setItem("categoryId", String(cat.id));
                   navigate(`/min/admin/${cat.name}`);
                   setProducts(cat.items);
                 }}
