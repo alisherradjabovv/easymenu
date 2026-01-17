@@ -1,25 +1,28 @@
 from django.db import models
 from django.conf import settings
 
+import uuid
+
 class Restaurant(models.Model):
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     owner = models.ForeignKey(
-        settings.AUTH_USER_MODEL, 
+        settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
         related_name='owned_restaurants',
-        limit_choices_to={'profile__role': 'RESTAURANTADMIN'}
+        limit_choices_to={'profile__role__in': ['SUPERADMIN', 'RESTAURANTADMIN']}
     )
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     address = models.CharField(max_length=255, blank=True)
     phone_number = models.CharField(max_length=20, blank=True)
     logo = models.ImageField(upload_to='restaurants/logos/', blank=True, null=True)
-    is_active = models.BooleanField(default=True)
-    created_at = models.DateTimeField(auto_now_add=True)
+    header_image = models.ImageField(upload_to='restaurants/headers/', blank=True, null=True)
+    is_active = models.BooleanField(default=True, db_index=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self) -> str:
         return self.name
-
 
 class MenuCategory(models.Model):
     name = models.CharField(max_length=100)
@@ -30,8 +33,7 @@ class MenuCategory(models.Model):
         related_name='categories'
     )
     order = models.IntegerField(default=0, help_text="Kategoriya tartibi")
-    is_active = models.BooleanField(default=True)
-
+    is_active = models.BooleanField(default=True, db_index=True)
 
     class Meta:
         ordering = ['order', 'id']
@@ -40,11 +42,10 @@ class MenuCategory(models.Model):
     def __str__(self) -> str:
         return f"{self.restaurant.name} - {self.name}"
 
-
 class MenuItem(models.Model):
     name = models.CharField(max_length=255)
     description = models.TextField(blank=True)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
+    price = models.DecimalField(max_digits=10, decimal_places=2, db_index=True)
     image = models.ImageField(upload_to='menu/items/', blank=True, null=True)
     categories = models.ManyToManyField(
         MenuCategory,
@@ -52,21 +53,27 @@ class MenuItem(models.Model):
         blank=True,
         help_text="Ovqat bir necha kategoriyaga kirishi mumkin"
     )
-    is_available = models.BooleanField(default=True)
+    is_available = models.BooleanField(default=True, db_index=True)
     preparation_time = models.IntegerField(
         default=15,
         help_text="Tayyorlanish vaqti (daqiqa)"
     )
-    created_at = models.DateTimeField(auto_now_add=True)
+    rating = models.DecimalField(
+        max_digits=3,
+        decimal_places=1,
+        null=True,
+        blank=True,
+        help_text="Taom reytingi (1.0 - 5.0)"
+    )
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
- 
+
     class Meta:
-        ordering = ['name']
+        ordering = ['-created_at']
 
     def __str__(self) -> str:
-            category_names = ", ".join([c.name for c in self.categories.all()])
-            return f"{category_names} - {self.name}"
-
+        category_names = ", ".join([c.name for c in self.categories.all()])
+        return f"{category_names} - {self.name}"
 
 class Profile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

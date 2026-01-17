@@ -1,0 +1,81 @@
+.restaurants {
+  width: 100%;
+  max-width: 1110px;
+  margin: 0 auto;
+  margin-top: 30px;
+  padding: 0 20px;
+
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+
+    .title {
+      font-size: 36px;
+      font-weight: 700;
+      color: #111827;
+      letter-spacing: -0.5px;
+    }
+
+    .plus {
+      background: #111827;
+      color: white;
+      width: 44px;
+      height: 44px;
+      font-size: 24px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      border: none;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: #374151;
+        transform: scale(1.05);
+      }
+    }
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 30px;
+    margin-top: 20px;
+    justify-items: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .restaurants {
+    margin-top: 24px;
+
+    .head {
+      .title {
+        font-size: 28px;
+      }
+
+      .plus {
+        width: 40px;
+        height: 40px;
+      }
+    }
+
+    .cards {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .restaurants {
+    .head {
+      .title {
+        font-size: 24px;
+      }
+    }
+  }
+}

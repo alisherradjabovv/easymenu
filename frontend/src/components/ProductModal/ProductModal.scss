@@ -1,0 +1,129 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 9999;
+  padding: 20px;
+
+  .modal-content {
+    background: #fff;
+    padding: 32px;
+    border-radius: 28px;
+    width: 480px;
+    max-width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    animation: modalSlideIn 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: #e5e7eb;
+      border-radius: 10px;
+    }
+
+    h2 {
+      font-size: 28px;
+      font-weight: 800;
+      margin-bottom: 24px;
+      color: #111827;
+      letter-spacing: -0.5px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+
+      .actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        margin-top: 12px;
+
+        button {
+          padding: 12px 24px;
+          font-weight: 700;
+          border-radius: 14px;
+          cursor: pointer;
+          border: none;
+          transition: all 0.2s ease;
+          font-size: 15px;
+
+          &.save-btn {
+            background: #111827;
+            color: #fff;
+
+            &:hover {
+              background: #374151;
+              transform: translateY(-2px);
+            }
+          }
+
+          &.cancel-btn {
+            background: #f3f4f6;
+            color: #4b5563;
+
+            &:hover {
+              background: #e5e7eb;
+              color: #111827;
+            }
+          }
+
+          &:active {
+            transform: translateY(0);
+          }
+        }
+      }
+    }
+  }
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 640px) {
+  .modal-overlay {
+    padding: 12px;
+
+    .modal-content {
+      padding: 24px;
+      border-radius: 24px;
+
+      h2 {
+        font-size: 22px;
+        margin-bottom: 20px;
+      }
+
+      form .actions {
+        flex-direction: column;
+
+        button {
+          width: 100%;
+        }
+
+        .save-btn {
+          order: -1;
+        }
+      }
+    }
+  }
+}
