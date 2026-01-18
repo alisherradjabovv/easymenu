@@ -3,6 +3,7 @@ import { CiUser } from "react-icons/ci";
 import { useStore } from "../../store/index.store";
 import bgGuest from "../../assets/images/premium-food.png";
 import bgAdmin from "../../assets/images/admin-bg.png";
+import easymenuBg from "../../assets/images/easymenu-bg.png";
 import "./Header.scss";
 import { getRoleByPath } from "../../utils/enum/router";
 import { useEffect, useState } from "react";
@@ -37,23 +38,31 @@ export default function Header() {
   }, [id, dynamicRole]);
 
   const handleLogout = () => {
+    // Capture ID before it gets cleared by logout()
+    const currentRestaurantId = sessionStorage.getItem("id") || id;
+
     logout();
-    navigate("/");
+
+    // If we have a restaurant ID, go to that restaurant's public page
+    // so the admin can see the changes they just made.
+    if (currentRestaurantId && currentRestaurantId !== 'undefined' && currentRestaurantId !== 'null') {
+      navigate(`/restaurants/${currentRestaurantId}`);
+    } else {
+      // Otherwise (e.g. SuperAdmin), go to Landing ID
+      navigate("/");
+    }
   };
 
   // Determine background image
-  // User requested to remove the "burger" image (bgGuest).
-  // We use bgAdmin (more neutral) or the specific header_image.
-  // Determine background image
-  // SuperAdmin gets a default image.
-  // Others get their uploaded header_image or a plain background.
+  // SuperAdmin gets `bgAdmin`.
+  // Others get their uploaded `header_image` or the creative `easymenuBg`.
   let headerBg = null;
 
   if (dynamicRole === "superAdmin") {
     headerBg = bgAdmin;
   } else {
-    // Falls back to logo if specific header_image is missing, matches RestaurantsCard behavior
-    headerBg = getImageUrl(restaurantData?.header_image) || getImageUrl(restaurantData?.logo);
+    // Falls back to easymenuBg (creative default) if specific header_image is missing
+    headerBg = getImageUrl(restaurantData?.header_image) || easymenuBg;
   }
 
   return (

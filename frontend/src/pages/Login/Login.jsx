@@ -8,6 +8,7 @@ import { useStore } from "../../store/index.store";
 import { adminLogin } from "../../services/queries";
 
 import "./Login.scss";
+import logo from "../../assets/images/logo.png";
 
 export default function Login() {
   const { setUser } = useStore();
@@ -63,7 +64,7 @@ export default function Login() {
       </Link>
 
       <div className="login-box">
-        <div className="logo">logo</div>
+        <img src={logo} alt="EasyMenu Logo" className="logo" />
         <h1 className="title">EasyMenu</h1>
 
         <form onSubmit={handleSubmit(onSubmit)}>
