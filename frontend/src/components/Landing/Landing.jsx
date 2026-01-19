@@ -5,23 +5,12 @@ import "./Landing.scss";
 export default function Landing() {
     return (
         <div className="landing-container">
-            {/* Top Right Logo */}
-            <div className="top-logo">EasyMenu</div>
+            {/* Top Right Logo - Clickable to Login */}
+            <Link to="/auth/login" className="top-logo">EasyMenu</Link>
 
             {/* Hero Section */}
             <div className="hero">
                 <div className="content">
-
-                    {/* 
-                We use marginTop to position the button roughly below the image text.
-                Since background-size is cover, exact positioning is hard, but user agreed 
-                to "looks nice" over "perfect visibility".
-            */}
-                    <div style={{ marginTop: '30vh' }}>
-                        <Link to="/auth/login" className="cta-button">
-                            Boshlash 🚀
-                        </Link>
-                    </div>
                 </div>
             </div>
 
