@@ -1,12 +1,75 @@
 import axios from "axios";
 
-const toBase64 = (file) =>
+// Rasmni resize qilish funksiyasi - katta rasmlarni kichiklashtiradi
+const resizeImage = (file, maxWidth = 800, maxHeight = 800, quality = 0.8) =>
+  new Promise((resolve, reject) => {
+    // Agar rasm bo'lmasa, null qaytarish
+    if (!file || !file.type?.startsWith('image/')) {
+      resolve(null);
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onload = () => {
+        // Resize kerak bo'lmasa, original rasmni qaytarish
+        if (img.width <= maxWidth && img.height <= maxHeight) {
+          toBase64Original(file).then(resolve).catch(reject);
+          return;
+        }
+
+        // Yangi o'lchamlarni hisoblash (aspect ratio saqlash)
+        let width = img.width;
+        let height = img.height;
+
+        if (width > height) {
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+        } else {
+          if (height > maxHeight) {
+            width = Math.round((width * maxHeight) / height);
+            height = maxHeight;
+          }
+        }
+
+        // Canvas yordamida resize qilish
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, width, height);
+
+        // Base64 ga o'tkazish
+        const resizedBase64 = canvas.toDataURL(file.type || 'image/jpeg', quality);
+        resolve(resizedBase64);
+      };
+      img.onerror = reject;
+      img.src = e.target.result;
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+
+// Original toBase64 funksiyasi (resize qilinmagan fayllar uchun)
+const toBase64Original = (file) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = () => resolve(reader.result);
     reader.onerror = reject;
     reader.readAsDataURL(file);
   });
+
+// Asosiy toBase64 funksiyasi - resize bilan
+const toBase64 = async (file) => {
+  // Rasmlarni resize qilish, boshqa fayllarni original holda yuborish
+  if (file && file.type?.startsWith('image/')) {
+    return resizeImage(file);
+  }
+  return toBase64Original(file);
+};
 
 const getFile = (fileInput) => {
   if (!fileInput) return null;
