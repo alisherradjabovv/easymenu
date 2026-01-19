@@ -1,0 +1,15 @@
+version: "3.9"
+
+services:
+  frontend:
+    build:
+      context: .
+      args:
+        VITE_API_URL: http://admin.easymenu.uz/api
+        VITE_BASE_URL: http://admin.easymenu.uz
+    container_name: easymenu-frontend
+    restart: always
+    ports:
+      - "1006:80"
+    environment:
+      - NODE_ENV=production

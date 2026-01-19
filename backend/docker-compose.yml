@@ -8,7 +8,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER:-postgres}", "-d", "${POSTGRES_DB:-online_menu}"]
+      test: [ "CMD", "pg_isready", "-U", "${POSTGRES_USER:-postgres}", "-d", "${POSTGRES_DB:-online_menu}" ]
       interval: 5s
       timeout: 5s
       retries: 10
@@ -36,7 +36,7 @@ services:
       CSRF_COOKIE_HTTPONLY: ${CSRF_COOKIE_HTTPONLY:-false}
       CSRF_COOKIE_SAMESITE: ${CSRF_COOKIE_SAMESITE:-Lax}
     ports:
-      - "10012:8000"
+      - "1007:8000"
     volumes:
       - .:/app
       - ./media:/app/media

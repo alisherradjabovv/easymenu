@@ -18,8 +18,8 @@ const getFile = (fileInput) => {
   return null;
 };
 
-const API_URL = "http://127.0.0.1:10012/api";
-const BASE_URL = "http://127.0.0.1:10012";
+const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:10012/api";
+const BASE_URL = import.meta.env.VITE_BASE_URL || "http://127.0.0.1:10012";
 
 // Rasm URL'ini to'g'ri formatlash
 export const getImageUrl = (image) => {
