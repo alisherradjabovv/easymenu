@@ -5,6 +5,7 @@ import ROUTE_PATHS from "../../utils/enum/router";
 import Loader from "../Loader/Loader";
 
 // Lazy loading pages for better performance
+const Landing = React.lazy(() => import("../Landing/Landing"));
 const Home = React.lazy(() => import("../../pages/Home/Home"));
 const Login = React.lazy(() => import("../../pages/Login/Login"));
 const SuperAdmin = React.lazy(() => import("../../pages/SuperAdmin/SuperAdmin"));
@@ -18,6 +19,9 @@ export default function Router() {
   return (
     <Suspense fallback={<Loader />}>
       <Routes>
+        {/* Landing page - asosiy sahifa */}
+        <Route path="/" element={<Landing />} />
+
         <Route path={ROUTE_PATHS.LOGIN} element={<Login />} />
 
         <Route path={ROUTE_PATHS.HOME} element={<Home />} />
@@ -45,9 +49,14 @@ export default function Router() {
           element={<CategoryPage products={products} />}
         />
 
+        {/* Noma'lum yo'llar uchun - agar restaurantId bo'lmasa asosiy sahifaga */}
         <Route
           path="*"
-          element={<Navigate to={`/restaurants/${restaurantId}`} replace />}
+          element={
+            restaurantId
+              ? <Navigate to={`/restaurants/${restaurantId}`} replace />
+              : <Navigate to="/" replace />
+          }
         />
       </Routes>
     </Suspense>
