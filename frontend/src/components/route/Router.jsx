@@ -25,6 +25,7 @@ export default function Router() {
         <Route path={ROUTE_PATHS.LOGIN} element={<Login />} />
 
         <Route path={ROUTE_PATHS.HOME} element={<Home />} />
+        <Route path={ROUTE_PATHS.RESTAURANT} element={<Home />} />
 
         <Route
           path={ROUTE_PATHS.SUPER_ADMIN}
@@ -52,11 +53,7 @@ export default function Router() {
         {/* Noma'lum yo'llar uchun - agar restaurantId bo'lmasa asosiy sahifaga */}
         <Route
           path="*"
-          element={
-            restaurantId
-              ? <Navigate to={`/restaurants/${restaurantId}`} replace />
-              : <Navigate to="/" replace />
-          }
+          element={<Navigate to={restaurantId && restaurantId !== "null" ? `/restaurants/${restaurantId}` : "/"} replace />}
         />
       </Routes>
     </Suspense>

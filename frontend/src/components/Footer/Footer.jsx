@@ -33,6 +33,10 @@ export default function Footer() {
               <FiPhone />
               <span>+998 99 198 07 47</span>
             </li>
+            <li>
+              <FiPhone />
+              <span>+998 50 500 50 84</span>
+            </li>
 
             <li>
               <MdOutlineLocationOn />

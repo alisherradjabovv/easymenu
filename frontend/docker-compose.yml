@@ -5,8 +5,8 @@ services:
     build:
       context: .
       args:
-        VITE_API_URL: http://admin.easymenu.uz/api
-        VITE_BASE_URL: http://admin.easymenu.uz
+        VITE_API_URL: https://admin.easymenu.uz/api
+        VITE_BASE_URL: https://admin.easymenu.uz
     container_name: easymenu-frontend
     restart: always
     ports:

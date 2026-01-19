@@ -23,14 +23,7 @@ def get_image_representation(instance_image):
     if not instance_image:
         return None
     try:
-        with instance_image.open('rb') as image_file:
-            data = image_file.read()
-            if len(data) > 256 * 1024:
-                return instance_image.url
-            kind = filetype.guess(data)
-            mime = kind.mime if kind else _guess_mime_from_filename(getattr(instance_image, 'name', None))
-            base64_data = base64.b64encode(data).decode('utf-8')
-            return f"data:{mime};base64,{base64_data}"
+        return instance_image.url
     except Exception:
         return None
 

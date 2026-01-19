@@ -1,5 +1,6 @@
 const ROUTE_PATHS = {
-  HOME: "/restaurants/:id",
+  HOME: "/",
+  RESTAURANT: "/restaurants/:id",
   LOGIN: "/auth/login",
   SUPER_ADMIN: "/min/super-admin",
   ADMIN: "/min/admin",
