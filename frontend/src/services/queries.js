@@ -169,23 +169,26 @@ export const createRestaurant = async (data) => {
   const token = localStorage.getItem("access");
   const endpoint = `${API_URL}/restaurants/create/`;
 
-  // Extract files robustly using helper
+  const formData = new FormData();
+  formData.append("name", data.name);
+  formData.append("owner_username", data.owner_username || data.username);
+  formData.append("password", data.password);
+
   const logoFile = getFile(data.logo);
   const headerFile = getFile(data.header_image);
 
+<<<<<<< HEAD
   const logo = logoFile ? await toBase64Large(logoFile) : undefined;
   const header_image = headerFile ? await toBase64Large(headerFile) : undefined;
+=======
+  if (logoFile) formData.append("logo", logoFile);
+  if (headerFile) formData.append("header_image", headerFile);
+>>>>>>> e451ae8 (Local changes: serializers and queries updates)
 
-  const payload = {
-    name: data.name,
-    owner_username: data.owner_username || data.username,
-    password: data.password,
-    ...(logo ? { logo } : {}),
-    ...(header_image ? { header_image } : {}),
-  };
-  const res = await axios.post(endpoint, payload, {
+  const res = await axios.post(endpoint, formData, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      "Content-Type": "multipart/form-data",
     },
   });
   return res.data;
@@ -195,22 +198,25 @@ export const updateRestaurant = async (id, data) => {
   const token = localStorage.getItem("access");
   const endpoint = `${API_URL}/restaurants/${id}/update/`;
 
-  // Extract files robustly using helper
+  const formData = new FormData();
+  if (data.name || data.newName) formData.append("name", data.name || data.newName);
+  if (data.password) formData.append("password", data.password);
+
   const logoFile = getFile(data.logo);
   const headerFile = getFile(data.header_image);
 
+<<<<<<< HEAD
   const logo = logoFile ? await toBase64Large(logoFile) : undefined;
   const header_image = headerFile ? await toBase64Large(headerFile) : undefined;
+=======
+  if (logoFile) formData.append("logo", logoFile);
+  if (headerFile) formData.append("header_image", headerFile);
+>>>>>>> e451ae8 (Local changes: serializers and queries updates)
 
-  const payload = {
-    ...(data.name || data.newName ? { name: data.name || data.newName } : {}),
-    ...(data.password ? { password: data.password } : {}),
-    ...(logo ? { logo } : {}),
-    ...(header_image ? { header_image } : {}),
-  };
-  const res = await axios.put(endpoint, payload, {
+  const res = await axios.put(endpoint, formData, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      "Content-Type": "multipart/form-data",
     },
   });
   return res.data;
@@ -263,11 +269,15 @@ export const getCategory = async (restaurantId, categoryId) => {
 export const createCategory = async (restaurantId, data) => {
   const token = localStorage.getItem("access");
   const endpoint = `${API_URL}/restaurants/${restaurantId}/categories/create/`;
-  const image = data.image ? await toBase64(getFile(data.image)) : undefined;
-  const payload = { name: data.name || data.add, ...(image ? { image } : {}) };
-  const res = await axios.post(endpoint, payload, {
+  const formData = new FormData();
+  formData.append("name", data.name || data.add);
+  const imageFile = getFile(data.image);
+  if (imageFile) formData.append("image", imageFile);
+
+  const res = await axios.post(endpoint, formData, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      "Content-Type": "multipart/form-data",
     },
   });
   return res.data;
@@ -276,11 +286,15 @@ export const createCategory = async (restaurantId, data) => {
 export const updateCategory = async (restaurantId, categoryId, data) => {
   const token = localStorage.getItem("access");
   const endpoint = `${API_URL}/restaurants/${restaurantId}/categories/${categoryId}/update/`;
-  const image = data.image ? await toBase64(getFile(data.image)) : undefined;
-  const payload = { ...(data.name ? { name: data.name } : {}), ...(image ? { image } : {}) };
-  const res = await axios.put(endpoint, payload, {
+  const formData = new FormData();
+  if (data.name) formData.append("name", data.name);
+  const imageFile = getFile(data.image);
+  if (imageFile) formData.append("image", imageFile);
+
+  const res = await axios.put(endpoint, formData, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      "Content-Type": "multipart/form-data",
     },
   });
   return res.data;
@@ -319,18 +333,23 @@ export const getItem = async (restaurantId, categoryId, itemId) => {
 export const createItem = async (restaurantId, categoryId, data) => {
   const token = localStorage.getItem("access");
   const endpoint = `${API_URL}/restaurants/${restaurantId}/categories/${categoryId}/items/`;
-  const image = data.image ? await toBase64(getFile(data.image)) : undefined;
-  const payload = {
-    name: data.name,
-    ...(data.description ? { description: data.description } : {}),
-    ...(data.price != null ? { price: data.price } : {}),
-    ...(data.preparation_time != null ? { preparation_time: data.preparation_time } : {}),
-    ...(data.rating != null ? { rating: data.rating } : {}),
-    ...(image ? { image } : {}),
-  };
-  const res = await axios.post(endpoint, payload, {
+  const formData = new FormData();
+  formData.append("name", data.name);
+  if (data.description) formData.append("description", data.description);
+  if (data.price != null) formData.append("price", data.price);
+  if (data.preparation_time != null) formData.append("preparation_time", data.preparation_time);
+  if (data.rating != null) formData.append("rating", data.rating);
+
+  const imageFile = getFile(data.image);
+  if (imageFile) formData.append("image", imageFile);
+
+  // Category bog'lash uchun (ko'p hollarda backend buni URL'dan oladi, lekin payload ham bo'lishi mumkin)
+  formData.append("categories", categoryId);
+
+  const res = await axios.post(endpoint, formData, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      "Content-Type": "multipart/form-data",
     },
   });
   return res.data;
@@ -339,18 +358,20 @@ export const createItem = async (restaurantId, categoryId, data) => {
 export const updateItem = async (restaurantId, categoryId, itemId, data) => {
   const token = localStorage.getItem("access");
   const endpoint = `${API_URL}/restaurants/${restaurantId}/categories/${categoryId}/items/${itemId}/update/`;
-  const image = data.image ? await toBase64(getFile(data.image)) : undefined;
-  const payload = {
-    name: data.name,
-    ...(data.description ? { description: data.description } : {}),
-    ...(data.price != null ? { price: data.price } : {}),
-    ...(data.preparation_time != null ? { preparation_time: data.preparation_time } : {}),
-    ...(data.rating != null ? { rating: data.rating } : {}),
-    ...(image ? { image } : {}),
-  };
-  const res = await axios.put(endpoint, payload, {
+  const formData = new FormData();
+  if (data.name) formData.append("name", data.name);
+  if (data.description) formData.append("description", data.description);
+  if (data.price != null) formData.append("price", data.price);
+  if (data.preparation_time != null) formData.append("preparation_time", data.preparation_time);
+  if (data.rating != null) formData.append("rating", data.rating);
+
+  const imageFile = getFile(data.image);
+  if (imageFile) formData.append("image", imageFile);
+
+  const res = await axios.put(endpoint, formData, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      "Content-Type": "multipart/form-data",
     },
   });
   return res.data;

@@ -87,7 +87,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         read_only_fields = ['user', 'username', 'role']
 
 class MenuItemSerializer(serializers.ModelSerializer):
-    image = Base64ImageField(required=False, allow_null=True)
+    image = serializers.ImageField(required=False, allow_null=True)
     categories = serializers.PrimaryKeyRelatedField(many=True, queryset=MenuCategory.objects.all(), required=False)
 
     class Meta:
@@ -126,7 +126,7 @@ class MenuItemSerializer(serializers.ModelSerializer):
 
 class MenuCategorySerializer(serializers.ModelSerializer):
     items = MenuItemSerializer(many=True, read_only=True)
-    image = Base64ImageField(required=False, allow_null=True)
+    image = serializers.ImageField(required=False, allow_null=True)
 
     class Meta:
         model = MenuCategory
@@ -159,8 +159,8 @@ class MenuCategorySerializer(serializers.ModelSerializer):
 
 class RestaurantSerializer(serializers.ModelSerializer):  # Yangi: Restaurant uchun bitta serializer
     owner = ProfileSerializer(read_only=True, source='owner.profile')
-    logo = Base64ImageField(required=False, allow_null=True)
-    header_image = Base64ImageField(required=False, allow_null=True)
+    logo = serializers.ImageField(required=False, allow_null=True)
+    header_image = serializers.ImageField(required=False, allow_null=True)
 
     class Meta:
         model = Restaurant
@@ -182,8 +182,8 @@ class RestaurantSerializer(serializers.ModelSerializer):  # Yangi: Restaurant uc
 class CreateRestaurantSerializer(serializers.ModelSerializer):
     owner_username = serializers.CharField(write_only=True, required=True)
     password = serializers.CharField(write_only=True, required=True)
-    logo = Base64ImageField(write_only=True, required=False, allow_null=True)
-    header_image = Base64ImageField(write_only=True, required=False, allow_null=True)
+    logo = serializers.ImageField(write_only=True, required=False, allow_null=True)
+    header_image = serializers.ImageField(write_only=True, required=False, allow_null=True)
 
     class Meta:
         model = Restaurant
