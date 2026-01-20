@@ -177,13 +177,9 @@ export const createRestaurant = async (data) => {
   const logoFile = getFile(data.logo);
   const headerFile = getFile(data.header_image);
 
-<<<<<<< HEAD
-  const logo = logoFile ? await toBase64Large(logoFile) : undefined;
-  const header_image = headerFile ? await toBase64Large(headerFile) : undefined;
-=======
   if (logoFile) formData.append("logo", logoFile);
   if (headerFile) formData.append("header_image", headerFile);
->>>>>>> e451ae8 (Local changes: serializers and queries updates)
+
 
   const res = await axios.post(endpoint, formData, {
     headers: {
@@ -205,13 +201,9 @@ export const updateRestaurant = async (id, data) => {
   const logoFile = getFile(data.logo);
   const headerFile = getFile(data.header_image);
 
-<<<<<<< HEAD
-  const logo = logoFile ? await toBase64Large(logoFile) : undefined;
-  const header_image = headerFile ? await toBase64Large(headerFile) : undefined;
-=======
   if (logoFile) formData.append("logo", logoFile);
   if (headerFile) formData.append("header_image", headerFile);
->>>>>>> e451ae8 (Local changes: serializers and queries updates)
+
 
   const res = await axios.put(endpoint, formData, {
     headers: {

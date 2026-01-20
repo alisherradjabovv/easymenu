@@ -164,7 +164,7 @@ class RestaurantSerializer(serializers.ModelSerializer):  # Yangi: Restaurant uc
 
     class Meta:
         model = Restaurant
-        fields = ['id', 'owner', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'is_active', 'created_at', 'updated_at']
+        fields = ['id', 'owner', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'is_active', 'is_public', 'created_at', 'updated_at']
         read_only_fields = ['id', 'owner', 'created_at', 'updated_at']
 
     def create(self, validated_data):
@@ -187,7 +187,7 @@ class CreateRestaurantSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Restaurant
-        fields = ['id', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'owner_username', 'password']
+        fields = ['id', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'owner_username', 'password', 'is_public']
         read_only_fields = ['id']
 
     def validate(self, attrs):

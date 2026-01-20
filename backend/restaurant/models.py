@@ -22,6 +22,7 @@ class Restaurant(models.Model):
     logo = models.ImageField(upload_to='restaurants/logos/', blank=True, null=True)
     header_image = models.ImageField(upload_to='restaurants/headers/', blank=True, null=True)
     is_active = models.BooleanField(default=True, db_index=True)
+    is_public = models.BooleanField(default=True, db_index=True, help_text="Restoranni ommaviy ro'yxatda ko'rsatish")
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
