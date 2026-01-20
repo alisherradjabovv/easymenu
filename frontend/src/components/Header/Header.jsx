@@ -66,13 +66,14 @@ export default function Header() {
   }
 
   return (
-    <div
-      className="head-container"
-      style={{
-        backgroundImage: headerBg ? `url("${headerBg}")` : 'none',
-        backgroundColor: '#111827', // Fallback color (dark gray/black)
-      }}
-    >
+    <div className="head-container">
+      {headerBg && (
+        <img
+          src={headerBg}
+          alt={restaurantData?.name || "EasyMenu"}
+          className="head-img"
+        />
+      )}
       <div className="overlay"></div>
       <div className="auth-buttons">
         {dynamicRole === "guest" ? (

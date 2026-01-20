@@ -1,59 +1,51 @@
 import axios from "axios";
+import imageCompression from "browser-image-compression";
 
-// Rasmni resize qilish funksiyasi - katta rasmlarni kichiklashtiradi
-const resizeImage = (file, maxWidth = 800, maxHeight = 800, quality = 0.8) =>
-  new Promise((resolve, reject) => {
-    // Agar rasm bo'lmasa, null qaytarish
-    if (!file || !file.type?.startsWith('image/')) {
-      resolve(null);
-      return;
-    }
+// Kategoriya va ovqat rasmlari uchun - 800px
+const compressImage = async (file) => {
+  if (!file || !file.type?.startsWith('image/')) {
+    return null;
+  }
 
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const img = new Image();
-      img.onload = () => {
-        // Resize kerak bo'lmasa, original rasmni qaytarish
-        if (img.width <= maxWidth && img.height <= maxHeight) {
-          toBase64Original(file).then(resolve).catch(reject);
-          return;
-        }
+  const options = {
+    maxSizeMB: 1,
+    maxWidthOrHeight: 800,     // Kategoriya va ovqat rasmlari uchun 800px
+    useWebWorker: true,
+    fileType: file.type,
+  };
 
-        // Yangi o'lchamlarni hisoblash (aspect ratio saqlash)
-        let width = img.width;
-        let height = img.height;
+  try {
+    const compressedFile = await imageCompression(file, options);
+    return compressedFile;
+  } catch (error) {
+    console.error("Rasm compress qilishda xato:", error);
+    return file;
+  }
+};
 
-        if (width > height) {
-          if (width > maxWidth) {
-            height = Math.round((height * maxWidth) / width);
-            width = maxWidth;
-          }
-        } else {
-          if (height > maxHeight) {
-            width = Math.round((width * maxHeight) / height);
-            height = maxHeight;
-          }
-        }
+// Restoran rasmlari uchun - 1920px (logo, header_image)
+const compressImageLarge = async (file) => {
+  if (!file || !file.type?.startsWith('image/')) {
+    return null;
+  }
 
-        // Canvas yordamida resize qilish
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, width, height);
+  const options = {
+    maxSizeMB: 10,             // Sifatni maksimal saqlash uchun 10MB (deyarli siqilmaydi)
+    maxWidthOrHeight: 1920,    // Faqat o'lcham 1920px dan oshmasligi ta'minlanadi
+    useWebWorker: true,
+    fileType: file.type,
+  };
 
-        // Base64 ga o'tkazish
-        const resizedBase64 = canvas.toDataURL(file.type || 'image/jpeg', quality);
-        resolve(resizedBase64);
-      };
-      img.onerror = reject;
-      img.src = e.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+  try {
+    const compressedFile = await imageCompression(file, options);
+    return compressedFile;
+  } catch (error) {
+    console.error("Rasm compress qilishda xato:", error);
+    return file;
+  }
+};
 
-// Original toBase64 funksiyasi (resize qilinmagan fayllar uchun)
+// Faylni base64 ga o'tkazish
 const toBase64Original = (file) =>
   new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -62,11 +54,24 @@ const toBase64Original = (file) =>
     reader.readAsDataURL(file);
   });
 
-// Asosiy toBase64 funksiyasi - resize bilan
+// Asosiy toBase64 funksiyasi - compress bilan (800px default)
 const toBase64 = async (file) => {
-  // Rasmlarni resize qilish, boshqa fayllarni original holda yuborish
   if (file && file.type?.startsWith('image/')) {
-    return resizeImage(file);
+    const compressedFile = await compressImage(file);
+    if (compressedFile) {
+      return toBase64Original(compressedFile);
+    }
+  }
+  return toBase64Original(file);
+};
+
+// Restoran rasmlari uchun toBase64 - 1920px
+const toBase64Large = async (file) => {
+  if (file && file.type?.startsWith('image/')) {
+    const compressedFile = await compressImageLarge(file);
+    if (compressedFile) {
+      return toBase64Original(compressedFile);
+    }
   }
   return toBase64Original(file);
 };
@@ -168,8 +173,8 @@ export const createRestaurant = async (data) => {
   const logoFile = getFile(data.logo);
   const headerFile = getFile(data.header_image);
 
-  const logo = logoFile ? await toBase64(logoFile) : undefined;
-  const header_image = headerFile ? await toBase64(headerFile) : undefined;
+  const logo = logoFile ? await toBase64Large(logoFile) : undefined;
+  const header_image = headerFile ? await toBase64Large(headerFile) : undefined;
 
   const payload = {
     name: data.name,
@@ -194,8 +199,8 @@ export const updateRestaurant = async (id, data) => {
   const logoFile = getFile(data.logo);
   const headerFile = getFile(data.header_image);
 
-  const logo = logoFile ? await toBase64(logoFile) : undefined;
-  const header_image = headerFile ? await toBase64(headerFile) : undefined;
+  const logo = logoFile ? await toBase64Large(logoFile) : undefined;
+  const header_image = headerFile ? await toBase64Large(headerFile) : undefined;
 
   const payload = {
     ...(data.name || data.newName ? { name: data.name || data.newName } : {}),
@@ -258,7 +263,7 @@ export const getCategory = async (restaurantId, categoryId) => {
 export const createCategory = async (restaurantId, data) => {
   const token = localStorage.getItem("access");
   const endpoint = `${API_URL}/restaurants/${restaurantId}/categories/create/`;
-  const image = data.image ? await toBase64(data.image) : undefined;
+  const image = data.image ? await toBase64(getFile(data.image)) : undefined;
   const payload = { name: data.name || data.add, ...(image ? { image } : {}) };
   const res = await axios.post(endpoint, payload, {
     headers: {
@@ -271,7 +276,7 @@ export const createCategory = async (restaurantId, data) => {
 export const updateCategory = async (restaurantId, categoryId, data) => {
   const token = localStorage.getItem("access");
   const endpoint = `${API_URL}/restaurants/${restaurantId}/categories/${categoryId}/update/`;
-  const image = data.image ? await toBase64(data.image) : undefined;
+  const image = data.image ? await toBase64(getFile(data.image)) : undefined;
   const payload = { ...(data.name ? { name: data.name } : {}), ...(image ? { image } : {}) };
   const res = await axios.put(endpoint, payload, {
     headers: {
@@ -314,7 +319,7 @@ export const getItem = async (restaurantId, categoryId, itemId) => {
 export const createItem = async (restaurantId, categoryId, data) => {
   const token = localStorage.getItem("access");
   const endpoint = `${API_URL}/restaurants/${restaurantId}/categories/${categoryId}/items/`;
-  const image = data.image ? await toBase64(data.image) : undefined;
+  const image = data.image ? await toBase64(getFile(data.image)) : undefined;
   const payload = {
     name: data.name,
     ...(data.description ? { description: data.description } : {}),
@@ -334,7 +339,7 @@ export const createItem = async (restaurantId, categoryId, data) => {
 export const updateItem = async (restaurantId, categoryId, itemId, data) => {
   const token = localStorage.getItem("access");
   const endpoint = `${API_URL}/restaurants/${restaurantId}/categories/${categoryId}/items/${itemId}/update/`;
-  const image = data.image ? await toBase64(data.image) : undefined;
+  const image = data.image ? await toBase64(getFile(data.image)) : undefined;
   const payload = {
     name: data.name,
     ...(data.description ? { description: data.description } : {}),

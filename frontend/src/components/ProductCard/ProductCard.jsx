@@ -21,7 +21,15 @@ export default function ProductCard({
     <div className="card">
       {isAdmin && (
         <>
-          <div className="edit" onClick={() => setShowModal(true)}>
+          <div className="edit" onClick={() => setShowModal({
+            name: title,
+            description,
+            price: price ? String(price) : "",
+            time: time ? String(time) : "",
+            rating: rating ? String(rating) : "",
+            image: image,
+            id: image // Store original image path for comparison if needed
+          })}>
             <FaRegEdit />
           </div>
           <div className="delete" onClick={() => setDelProduct(true)}>

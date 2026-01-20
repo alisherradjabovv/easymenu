@@ -13,13 +13,14 @@ import DeleteCardModal from "../../../components/DeleteCardModal/DeleteCardModal
 import "./CategoryPage.scss";
 
 import { arr } from "../../../constans/products";
-import { createItem, deleteItem } from "../../../services/queries";
+import { createItem, updateItem, deleteItem } from "../../../services/queries";
 
 export default function CategoryPage({ products }) {
   const { category } = useParams();
   const navigate = useNavigate();
 
   const [modalOpen, setModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
   const [delProduct, setDelProduct] = useState(false);
   const [selectedItemId, setSelectedItemId] = useState(null);
   const [items, setItems] = useState(products || []);
@@ -45,24 +46,45 @@ export default function CategoryPage({ products }) {
         rating: data.rating ? Number(data.rating) : null,
         image: data.image?.[0],
       };
-      const created = await createItem(restaurantId, categoryId, payload);
-      toast.success("Mahsulot muvaffaqiyatli qo'shildi!");
-      setModalOpen(false);
 
-      setItems((prev) => [
-        {
-          id: created?.id,
-          name: created?.name ?? payload.name,
-          description: created?.description ?? payload.description,
-          price: created?.price ?? payload.price,
-          preparation_time: created?.preparation_time ?? payload.preparation_time,
-          rating: created?.rating ?? payload.rating,
-          image: created?.image,
-        },
-        ...prev,
-      ]);
+      if (editingItem && editingItem.id_orig) {
+        const updated = await updateItem(restaurantId, categoryId, editingItem.id_orig, payload);
+        toast.success("Mahsulot muvaffaqiyatli tahrirlandi!");
+
+        setItems((prev) =>
+          prev.map((item) => item.id === editingItem.id_orig ? {
+            ...item,
+            ...updated,
+            name: updated?.name ?? payload.name,
+            description: updated?.description ?? payload.description,
+            price: updated?.price ?? payload.price,
+            preparation_time: updated?.preparation_time ?? payload.preparation_time,
+            rating: updated?.rating ?? payload.rating,
+            image: updated?.image ?? item.image
+          } : item)
+        );
+      } else {
+        const created = await createItem(restaurantId, categoryId, payload);
+        toast.success("Mahsulot muvaffaqiyatli qo'shildi!");
+        setItems((prev) => [
+          {
+            id: created?.id,
+            name: created?.name ?? payload.name,
+            description: created?.description ?? payload.description,
+            price: created?.price ?? payload.price,
+            preparation_time: created?.preparation_time ?? payload.preparation_time,
+            rating: created?.rating ?? payload.rating,
+            image: created?.image,
+          },
+          ...prev,
+        ]);
+      }
+
+      setModalOpen(false);
+      setEditingItem(null);
     } catch (e) {
-      console.error("Mahsulot qo'shishda xato:", e.response?.data || e.message);
+      console.error("Mahsulot bilan ishlashda xato:", e.response?.data || e.message);
+      toast.error("Xatolik yuz berdi");
     }
   };
 
@@ -76,6 +98,7 @@ export default function CategoryPage({ products }) {
       setDelProduct(false);
       setItems((prev) => prev.filter((i) => i.id !== selectedItemId));
       setSelectedItemId(null);
+      toast.success("Mahsulot o'chirildi");
     } catch (e) {
       console.error("Mahsulotni o'chirishda xato:", e.response?.data || e.message);
     }
@@ -87,16 +110,23 @@ export default function CategoryPage({ products }) {
         {modalOpen && (
           <ProductModal
             arr={arr}
-            title="Yangi mahsulot qo‘shish"
-            setShowModal={setModalOpen}
+            title={editingItem ? "Mahsulotni tahrirlash" : "Yangi mahsulot qo‘shish"}
+            setShowModal={(val) => {
+              setModalOpen(val);
+              if (!val) setEditingItem(null);
+            }}
             onSubmit={onSubmit}
+            initialData={editingItem}
           />
         )}
 
         <div className="head">
           <h2>{category}</h2>
           <div className="item">
-            <button className="add" onClick={() => setModalOpen(true)}>
+            <button className="add" onClick={() => {
+              setEditingItem(null);
+              setModalOpen(true);
+            }}>
               <FaPlus /> Qo‘shish
             </button>
             <button className="back" onClick={() => navigate("/min/admin")}>
@@ -117,7 +147,21 @@ export default function CategoryPage({ products }) {
                 rating={p.rating}
                 image={p.image}
                 isAdmin={true}
-                setShowModal={() => setModalOpen(true)}
+                setShowModal={(data) => {
+                  if (data === true) {
+                    setEditingItem({
+                      name: p.name,
+                      description: p.description,
+                      price: String(p.price),
+                      time: String(p.preparation_time),
+                      rating: String(p.rating),
+                      id_orig: p.id
+                    });
+                  } else {
+                    setEditingItem({ ...data, id_orig: p.id });
+                  }
+                  setModalOpen(true);
+                }}
                 setDelProduct={() => {
                   setSelectedItemId(p.id);
                   setDelProduct(true);

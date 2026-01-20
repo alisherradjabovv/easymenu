@@ -2,12 +2,14 @@ import { useForm } from "react-hook-form";
 import "./ProductModal.scss";
 import CustomInput from "../CustomInput/CustomInput";
 
-export default function ProductModal({ title, setShowModal, arr, onSubmit }) {
+export default function ProductModal({ title, setShowModal, arr, onSubmit, initialData }) {
   const {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm();
+  } = useForm({
+    defaultValues: initialData || {},
+  });
 
   return (
     <div className="modal-overlay">
