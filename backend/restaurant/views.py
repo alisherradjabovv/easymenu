@@ -26,7 +26,8 @@ def login_view(request):
 class RestaurantListView(ListAPIView):
     queryset = Restaurant.objects.all()
     serializer_class = RestaurantSerializer
-    permission_classes = [IsSuperAdmin]  # Faqat SuperAdmin barchasini ko'radi
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = ()  # Bosh sahifa uchun autentifikatsiya shart emas
 
 
 class RestaurantDetailView(RetrieveAPIView):
