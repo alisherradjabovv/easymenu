@@ -23,14 +23,7 @@ def get_image_representation(instance_image):
     if not instance_image:
         return None
     try:
-        with instance_image.open('rb') as image_file:
-            data = image_file.read()
-            if len(data) > 256 * 1024:
-                return instance_image.url
-            kind = filetype.guess(data)
-            mime = kind.mime if kind else _guess_mime_from_filename(getattr(instance_image, 'name', None))
-            base64_data = base64.b64encode(data).decode('utf-8')
-            return f"data:{mime};base64,{base64_data}"
+        return instance_image.url
     except Exception:
         return None
 
@@ -94,7 +87,7 @@ class ProfileSerializer(serializers.ModelSerializer):
         read_only_fields = ['user', 'username', 'role']
 
 class MenuItemSerializer(serializers.ModelSerializer):
-    image = Base64ImageField(required=False, allow_null=True)
+    image = serializers.ImageField(required=False, allow_null=True)
     categories = serializers.PrimaryKeyRelatedField(many=True, queryset=MenuCategory.objects.all(), required=False)
 
     class Meta:
@@ -133,7 +126,7 @@ class MenuItemSerializer(serializers.ModelSerializer):
 
 class MenuCategorySerializer(serializers.ModelSerializer):
     items = MenuItemSerializer(many=True, read_only=True)
-    image = Base64ImageField(required=False, allow_null=True)
+    image = serializers.ImageField(required=False, allow_null=True)
 
     class Meta:
         model = MenuCategory
@@ -166,12 +159,12 @@ class MenuCategorySerializer(serializers.ModelSerializer):
 
 class RestaurantSerializer(serializers.ModelSerializer):  # Yangi: Restaurant uchun bitta serializer
     owner = ProfileSerializer(read_only=True, source='owner.profile')
-    logo = Base64ImageField(required=False, allow_null=True)
-    header_image = Base64ImageField(required=False, allow_null=True)
+    logo = serializers.ImageField(required=False, allow_null=True)
+    header_image = serializers.ImageField(required=False, allow_null=True)
 
     class Meta:
         model = Restaurant
-        fields = ['id', 'owner', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'is_active', 'created_at', 'updated_at']
+        fields = ['id', 'owner', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'is_active', 'is_public', 'created_at', 'updated_at']
         read_only_fields = ['id', 'owner', 'created_at', 'updated_at']
 
     def create(self, validated_data):
@@ -189,12 +182,12 @@ class RestaurantSerializer(serializers.ModelSerializer):  # Yangi: Restaurant uc
 class CreateRestaurantSerializer(serializers.ModelSerializer):
     owner_username = serializers.CharField(write_only=True, required=True)
     password = serializers.CharField(write_only=True, required=True)
-    logo = Base64ImageField(write_only=True, required=False, allow_null=True)
-    header_image = Base64ImageField(write_only=True, required=False, allow_null=True)
+    logo = serializers.ImageField(write_only=True, required=False, allow_null=True)
+    header_image = serializers.ImageField(write_only=True, required=False, allow_null=True)
 
     class Meta:
         model = Restaurant
-        fields = ['id', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'owner_username', 'password']
+        fields = ['id', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'owner_username', 'password', 'is_public']
         read_only_fields = ['id']
 
     def validate(self, attrs):

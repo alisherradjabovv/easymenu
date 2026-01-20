@@ -16,18 +16,19 @@ export default function Home() {
     if (validParamId) {
       sessionStorage.setItem("id", validParamId);
     }
-  }, []);
+  }, [id]);
 
   useEffect(() => {
     const rawStoredId = sessionStorage.getItem("id");
     const storedId = rawStoredId && rawStoredId !== "null" ? rawStoredId : null;
-    const homePath = `/restaurants/${storedId}`;
 
-    if (
-      storedId && (!location.pathname.startsWith("/restaurants") ||
-        location.pathname !== homePath)
-    ) {
-      navigate(homePath, { replace: true });
+    // Only redirect if we are specifically wanting to go to a restaurant 
+    // but the URL is incomplete/missing the ID, OR if we are on a different restaurant page
+    if (location.pathname.startsWith("/restaurants")) {
+      const homePath = `/restaurants/${storedId}`;
+      if (storedId && location.pathname !== homePath) {
+        navigate(homePath, { replace: true });
+      }
     }
   }, [location.pathname, navigate]);
 

@@ -1,5 +1,9 @@
 from django.db import models
 from django.conf import settings
+from django.core.files.base import ContentFile
+from PIL import Image
+import io
+import os
 
 import uuid
 
@@ -18,11 +22,43 @@ class Restaurant(models.Model):
     logo = models.ImageField(upload_to='restaurants/logos/', blank=True, null=True)
     header_image = models.ImageField(upload_to='restaurants/headers/', blank=True, null=True)
     is_active = models.BooleanField(default=True, db_index=True)
+    is_public = models.BooleanField(default=True, db_index=True, help_text="Restoranni ommaviy ro'yxatda ko'rsatish")
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self) -> str:
         return self.name
+
+    def save(self, *args, **kwargs):
+        # Compress Logo
+        if self.logo:
+            self.logo = self.compress_image(self.logo)
+        # Compress Header Image
+        if self.header_image:
+            self.header_image = self.compress_image(self.header_image)
+        super().save(*args, **kwargs)
+
+    def compress_image(self, image_field):
+        if not image_field:
+            return None
+        
+        img = Image.open(image_field)
+        if img.mode != 'RGB':
+            img = img.convert('RGB')
+        
+        # Max dimensions
+        max_size = (1200, 1200)
+        img.thumbnail(max_size, Image.LANCZOS)
+        
+        output = io.BytesIO()
+        img.save(output, format='JPEG', quality=70, optimize=True)
+        output.seek(0)
+        
+        name = os.path.basename(image_field.name)
+        # Ensure it has .jpg extension
+        name = os.path.splitext(name)[0] + ".jpg"
+        
+        return ContentFile(output.read(), name=name)
 
 class MenuCategory(models.Model):
     name = models.CharField(max_length=100)
@@ -41,6 +77,31 @@ class MenuCategory(models.Model):
 
     def __str__(self) -> str:
         return f"{self.restaurant.name} - {self.name}"
+
+    def save(self, *args, **kwargs):
+        if self.image:
+            # We need to access the temporary file or existing one
+            # To avoid recursive save issues or Pillow errors, we check if it's already a ContentFile or if it's new
+            # For simplicity in this context, we always try to compress if it's present
+            self.image = self.compress_image(self.image)
+        super().save(*args, **kwargs)
+
+    def compress_image(self, image_field):
+        img = Image.open(image_field)
+        if img.mode != 'RGB':
+            img = img.convert('RGB')
+        
+        max_size = (800, 800)
+        img.thumbnail(max_size, Image.LANCZOS)
+        
+        output = io.BytesIO()
+        img.save(output, format='JPEG', quality=70, optimize=True)
+        output.seek(0)
+        
+        name = os.path.basename(image_field.name)
+        name = os.path.splitext(name)[0] + ".jpg"
+        
+        return ContentFile(output.read(), name=name)
 
 class MenuItem(models.Model):
     name = models.CharField(max_length=255)
@@ -74,6 +135,28 @@ class MenuItem(models.Model):
     def __str__(self) -> str:
         category_names = ", ".join([c.name for c in self.categories.all()])
         return f"{category_names} - {self.name}"
+
+    def save(self, *args, **kwargs):
+        if self.image:
+            self.image = self.compress_image(self.image)
+        super().save(*args, **kwargs)
+
+    def compress_image(self, image_field):
+        img = Image.open(image_field)
+        if img.mode != 'RGB':
+            img = img.convert('RGB')
+        
+        max_size = (800, 800)
+        img.thumbnail(max_size, Image.LANCZOS)
+        
+        output = io.BytesIO()
+        img.save(output, format='JPEG', quality=70, optimize=True)
+        output.seek(0)
+        
+        name = os.path.basename(image_field.name)
+        name = os.path.splitext(name)[0] + ".jpg"
+        
+        return ContentFile(output.read(), name=name)
 
 class Profile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

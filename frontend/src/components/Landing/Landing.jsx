@@ -122,7 +122,7 @@ export default function Landing() {
 
             {/* Simple Footer */}
             <footer className="footer-simple">
-                <p>Aloqa uchun: <a href="tel:+998991980747">+998 99 198 07 47</a></p>
+                <p>Aloqa uchun: <a href="tel:+998991980747">+998 99 198 07 47</a> | <a href="tel:+998505005084">+998 50 500 50 84</a></p>
                 <p>&copy; {new Date().getFullYear()} EasyMenu. Barcha huquqlar himoyalangan.</p>
             </footer>
         </main>
