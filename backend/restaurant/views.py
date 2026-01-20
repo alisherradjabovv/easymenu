@@ -120,7 +120,10 @@ class MenuItemListCreateView(ListCreateAPIView):
     def get_queryset(self):
         restaurant_pk = self.kwargs['restaurant_pk']
         category_pk = self.kwargs['category_pk']
-        return MenuItem.objects.filter(categories__id=category_pk, categories__restaurant_id=restaurant_pk).distinct()
+        return MenuItem.objects.filter(
+            categories__id=category_pk, 
+            categories__restaurant_id=restaurant_pk
+        ).prefetch_related('categories').distinct()
 
     def perform_create(self, serializer):
         restaurant_pk = self.kwargs['restaurant_pk']

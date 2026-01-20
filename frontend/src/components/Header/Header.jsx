@@ -70,16 +70,20 @@ export default function Header() {
       {headerBg && (
         <img
           src={headerBg}
-          alt={restaurantData?.name || "EasyMenu"}
+          alt={restaurantData?.name || "Restoran sahifasi muqovasi"}
           className="head-img"
+          fetchpriority="high"
+          decoding="async"
+          width="1920"
+          height="400"
         />
       )}
       <div className="overlay"></div>
       <div className="auth-buttons">
         {dynamicRole === "guest" ? (
-          <Link to={"/auth/login"}>
+          <Link to={"/auth/login"} aria-label="Kirish">
             <div className="login">
-              <CiUser size={30} />
+              <CiUser size={30} aria-hidden="true" />
             </div>
           </Link>
         ) : (

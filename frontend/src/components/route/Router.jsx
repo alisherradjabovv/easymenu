@@ -5,7 +5,7 @@ import ROUTE_PATHS from "../../utils/enum/router";
 import Loader from "../Loader/Loader";
 
 // Lazy loading pages for better performance
-const Landing = React.lazy(() => import("../Landing/Landing"));
+import Landing from "../Landing/Landing";
 const Home = React.lazy(() => import("../../pages/Home/Home"));
 const Login = React.lazy(() => import("../../pages/Login/Login"));
 const SuperAdmin = React.lazy(() => import("../../pages/SuperAdmin/SuperAdmin"));

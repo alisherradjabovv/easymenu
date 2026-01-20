@@ -64,7 +64,14 @@ export default function Category() {
           className={`item ${active === String(cat.id) || active === cat.id ? "active" : ""}`}
           onClick={() => handleSelect(cat.id)}
         >
-          <img src={getImageUrl(cat.image) || food} alt={cat.name} />
+          <img
+            src={getImageUrl(cat.image) || food}
+            alt={`Kategoriya: ${cat.name}`}
+            loading="lazy"
+            decoding="async"
+            width="64"
+            height="64"
+          />
           <div className="title">{cat.name}</div>
         </div>
       ))}

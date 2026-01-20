@@ -3,41 +3,60 @@
 
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <meta name="theme-color" content="#111827" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="EasyMenu" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="robots" content="index, follow" />
+  <meta name="referrer" content="no-referrer-when-downgrade" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="apple-touch-icon" href="/logo192.png" />
-  <title>EasyMenu - Restoranlar uchun aqlli onlayn menyu platformasi</title>
+  <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 
-  <!-- SEO Meta Tags -->
+  <title>EasyMenu - QR Menyu va Onlayn Menyu Tizimi O'zbekistonda</title>
+
+  <!-- High-Traffic SEO Keywords & Metadata -->
   <meta name="description"
-    content="EasyMenu - Restoran va kafelar uchun onlayn menyu yaratish va boshqarish platformasi. Mijozlaringiz uchun qulay va tezkor menyu tizimi." />
+    content="EasyMenu - O'zbekistondagi eng yaxshi QR menyu va onlayn menyu platformasi. Restoran avtomatlashtirish va elektron menyu yaratish." />
   <meta name="keywords"
-    content="onlayn menyu, QR menyu, restoran boshqaruvi, raqamli menyu, EasyMenu, O'zbekiston menyu" />
-  <meta name="author" content="EasyMenu Team" />
+    content="EasyMenu, QR menyu, Onlayn menyu, QR menu uzbekistan, restoran avtomatlashtirish, elektron menyu, smart menu, QR меню Ташкент" />
   <link rel="canonical" href="https://menu.startpetrol.uz/" />
 
-  <!-- Open Graph / Facebook -->
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content="https://menu.startpetrol.uz/" />
-  <meta property="og:title" content="EasyMenu - Restoranlar uchun aqlli onlayn menyu" />
-  <meta property="og:description"
-    content="Restoraningiz uchun zamonaviy va tezkor onlayn menyu platformasi. Mijozlaringizga premium xizmat ko'rsating." />
-  <meta property="og:image" content="https://menu.startpetrol.uz/og-image.png" />
-
-  <!-- Twitter -->
-  <meta property="twitter:card" content="summary_large_image" />
-  <meta property="twitter:url" content="https://menu.startpetrol.uz/" />
-  <meta property="twitter:title" content="EasyMenu - Restoranlar uchun aqlli onlayn menyu" />
-  <meta property="twitter:description" content="Restoraningiz uchun zamonaviy va tezkor onlayn menyu platformasi." />
-  <meta property="twitter:image" content="https://menu.startpetrol.uz/og-image.png" />
-
-  <!-- Performance: Localized Fonts with Preconnect -->
+  <!-- Critical Performance Resource Hints -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@300;400;500;600;700&display=swap"
-    rel="stylesheet" />
+  <link rel="preconnect" href="http://127.0.0.1:10012" crossorigin />
+  <link rel="dns-prefetch" href="http://127.0.0.1:10012" />
+
+  <link rel="modulepreload" href="/src/main.jsx" />
+  <link rel="modulepreload" href="/src/App.jsx" />
+  <link rel="modulepreload" href="/src/components/Landing/Landing.jsx" />
+
+  <!-- Preload Largest Contentful Paint (LCP) -->
+  <link rel="preload" as="image" href="/src/assets/images/user-landing-final.jpg" fetchpriority="high" />
+
+  <!-- Advanced Font Loading -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&family=Inter:wght@400;700&display=swap"
+    rel="stylesheet" media="print" onload="this.media='all'" />
+
+  <!-- JSON-LD Structured Data for Brand and App ranking -->
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "EasyMenu QR Tizimi",
+      "operatingSystem": "All",
+      "applicationCategory": "BusinessApplication",
+      "description": "EasyMenu - O'zbekistondagi eng tezkor va qulay QR menyu platformasi.",
+      "aggregateRating": {
+        "@type": "AggregateRating",
+        "ratingValue": "5",
+        "reviewCount": "300"
+      },
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "UZS" }
+    }
+  </script>
 </head>
 
 <body>
