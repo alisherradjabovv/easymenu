@@ -1,5 +1,6 @@
 import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
-import { CiUser, CiLogout } from "react-icons/ci";
+import { CiUser } from "react-icons/ci";
+import { FaArrowLeft } from "react-icons/fa6";
 import { useStore } from "../../store/index.store";
 import bgGuest from "../../assets/images/premium-food.png";
 import bgAdmin from "../../assets/images/admin-bg.png";
@@ -84,14 +85,12 @@ export default function Header() {
         <div className="item-child">
           {/* Exit Button - Moved left of title (like a Back button) */}
           {dynamicRole === "guest" ? (
-            location.state?.fromLanding && (
-              <button className="exit-icon-btn" onClick={() => navigate("/")} aria-label="Chiqish">
-                <CiLogout size={28} style={{ transform: 'rotate(180deg)' }} />
-              </button>
-            )
+            <button className="exit-icon-btn" onClick={() => navigate("/")} aria-label="Chiqish">
+              <FaArrowLeft size={24} />
+            </button>
           ) : (
             <button className="exit-icon-btn" onClick={handleLogout} aria-label="Chiqish">
-              <CiLogout size={28} style={{ transform: 'rotate(180deg)' }} />
+              <FaArrowLeft size={24} />
             </button>
           )}
 

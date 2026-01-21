@@ -49,9 +49,9 @@
     .item-child {
       display: flex;
       align-items: center;
-      gap: 20px; // increased gap for better separation
+      gap: 15px; // increased gap for better separation
       pointer-events: auto;
-      padding-left: 20px; // "sal oldinga olib chiqish" - giving some breathing room from the edge
+      padding-left: 0; // "sal oldinga olib chiqish" - giving some breathing room from the edge
 
       h2 {
         color: white;
@@ -78,13 +78,13 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        padding: 12px; // Slightly larger touch area
+        padding: 10px; // Slightly larger touch area
         border-radius: 50%;
         transition: all 0.3s ease;
 
         &:hover {
           background: rgba(255, 255, 255, 0.3);
-          transform: translateX(-4px); // Move slightly left on hover to indicate "back"
+          transform: translateX(-3px); // Move slightly left on hover to indicate "back"
           border-color: rgba(255, 255, 255, 0.5);
         }
       }
