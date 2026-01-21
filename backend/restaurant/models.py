@@ -42,23 +42,27 @@ class Restaurant(models.Model):
         if not image_field:
             return None
         
-        img = Image.open(image_field)
-        if img.mode != 'RGB':
-            img = img.convert('RGB')
-        
-        # Max dimensions
-        max_size = (1200, 1200)
-        img.thumbnail(max_size, Image.LANCZOS)
-        
-        output = io.BytesIO()
-        img.save(output, format='JPEG', quality=70, optimize=True)
-        output.seek(0)
-        
-        name = os.path.basename(image_field.name)
-        # Ensure it has .jpg extension
-        name = os.path.splitext(name)[0] + ".jpg"
-        
-        return ContentFile(output.read(), name=name)
+        try:
+            img = Image.open(image_field)
+            if img.mode != 'RGB':
+                img = img.convert('RGB')
+            
+            # Max dimensions
+            max_size = (1200, 1200)
+            img.thumbnail(max_size, Image.LANCZOS)
+            
+            output = io.BytesIO()
+            img.save(output, format='JPEG', quality=70, optimize=True)
+            output.seek(0)
+            
+            name = os.path.basename(image_field.name)
+            # Ensure it has .jpg extension
+            name = os.path.splitext(name)[0] + ".jpg"
+            
+            return ContentFile(output.read(), name=name)
+        except Exception as e:
+            print(f"Image compression failed: {e}")
+            return image_field
 
 class MenuCategory(models.Model):
     name = models.CharField(max_length=100)
@@ -87,21 +91,25 @@ class MenuCategory(models.Model):
         super().save(*args, **kwargs)
 
     def compress_image(self, image_field):
-        img = Image.open(image_field)
-        if img.mode != 'RGB':
-            img = img.convert('RGB')
-        
-        max_size = (800, 800)
-        img.thumbnail(max_size, Image.LANCZOS)
-        
-        output = io.BytesIO()
-        img.save(output, format='JPEG', quality=70, optimize=True)
-        output.seek(0)
-        
-        name = os.path.basename(image_field.name)
-        name = os.path.splitext(name)[0] + ".jpg"
-        
-        return ContentFile(output.read(), name=name)
+        try:
+            img = Image.open(image_field)
+            if img.mode != 'RGB':
+                img = img.convert('RGB')
+            
+            max_size = (800, 800)
+            img.thumbnail(max_size, Image.LANCZOS)
+            
+            output = io.BytesIO()
+            img.save(output, format='JPEG', quality=70, optimize=True)
+            output.seek(0)
+            
+            name = os.path.basename(image_field.name)
+            name = os.path.splitext(name)[0] + ".jpg"
+            
+            return ContentFile(output.read(), name=name)
+        except Exception as e:
+            print(f"Category image compression failed: {e}")
+            return image_field
 
 class MenuItem(models.Model):
     name = models.CharField(max_length=255)
@@ -142,21 +150,25 @@ class MenuItem(models.Model):
         super().save(*args, **kwargs)
 
     def compress_image(self, image_field):
-        img = Image.open(image_field)
-        if img.mode != 'RGB':
-            img = img.convert('RGB')
-        
-        max_size = (800, 800)
-        img.thumbnail(max_size, Image.LANCZOS)
-        
-        output = io.BytesIO()
-        img.save(output, format='JPEG', quality=70, optimize=True)
-        output.seek(0)
-        
-        name = os.path.basename(image_field.name)
-        name = os.path.splitext(name)[0] + ".jpg"
-        
-        return ContentFile(output.read(), name=name)
+        try:
+            img = Image.open(image_field)
+            if img.mode != 'RGB':
+                img = img.convert('RGB')
+            
+            max_size = (800, 800)
+            img.thumbnail(max_size, Image.LANCZOS)
+            
+            output = io.BytesIO()
+            img.save(output, format='JPEG', quality=70, optimize=True)
+            output.seek(0)
+            
+            name = os.path.basename(image_field.name)
+            name = os.path.splitext(name)[0] + ".jpg"
+            
+            return ContentFile(output.read(), name=name)
+        except Exception as e:
+            print(f"Item image compression failed: {e}")
+            return image_field
 
 class Profile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

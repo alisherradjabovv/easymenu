@@ -184,7 +184,6 @@ export const createRestaurant = async (data) => {
   const res = await axios.post(endpoint, formData, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      "Content-Type": "multipart/form-data",
     },
   });
   return res.data;
@@ -208,7 +207,6 @@ export const updateRestaurant = async (id, data) => {
   const res = await axios.put(endpoint, formData, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      "Content-Type": "multipart/form-data",
     },
   });
   return res.data;
@@ -269,7 +267,6 @@ export const createCategory = async (restaurantId, data) => {
   const res = await axios.post(endpoint, formData, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      "Content-Type": "multipart/form-data",
     },
   });
   return res.data;
@@ -286,7 +283,6 @@ export const updateCategory = async (restaurantId, categoryId, data) => {
   const res = await axios.put(endpoint, formData, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      "Content-Type": "multipart/form-data",
     },
   });
   return res.data;
@@ -315,6 +311,21 @@ export const getItems = async (restaurantId, categoryId) => {
   return res.data.results;
 };
 
+export const getAllRestaurantItems = async (restaurantId) => {
+  const token = localStorage.getItem("access");
+  const res = await axios.get(
+    `${API_URL}/restaurants/${restaurantId}/items/`,
+    {
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    }
+  );
+  return res.data.results || res.data;
+};
+
+
+
 export const getItem = async (restaurantId, categoryId, itemId) => {
   const res = await axios.get(
     `${API_URL}/restaurants/${restaurantId}/categories/${categoryId}/items/${itemId}/`
@@ -341,7 +352,6 @@ export const createItem = async (restaurantId, categoryId, data) => {
   const res = await axios.post(endpoint, formData, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      "Content-Type": "multipart/form-data",
     },
   });
   return res.data;
@@ -363,7 +373,6 @@ export const updateItem = async (restaurantId, categoryId, itemId, data) => {
   const res = await axios.put(endpoint, formData, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      "Content-Type": "multipart/form-data",
     },
   });
   return res.data;

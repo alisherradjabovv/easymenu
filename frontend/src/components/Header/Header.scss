@@ -43,49 +43,88 @@
     justify-content: flex-start;
     align-items: flex-start;
     text-align: left;
-    padding: 60px 40px;
+    padding: 60px 40px; // Revert padding
     pointer-events: none;
 
     .item-child {
+      display: flex;
+      align-items: center;
+      gap: 20px; // increased gap for better separation
+      pointer-events: auto;
+      padding-left: 20px; // "sal oldinga olib chiqish" - giving some breathing room from the edge
+
       h2 {
         color: white;
-        font-size: 48px; // Slightly smaller for more elegance
-        font-weight: 700; // Balanced weight
+        font-size: 48px; // Revert size
+        font-weight: 700;
         letter-spacing: -1px;
         line-height: 1.2;
         margin: 0;
         text-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
-        font-family: 'Outfit', 'Inter', sans-serif; // Using Outfit for premium feel
+        font-family: 'Outfit', 'Inter', sans-serif;
         animation: fadeInUp 0.8s ease-out;
+        background: none; // Remove background
+        backdrop-filter: none;
+        padding: 0;
+        border: none;
+      }
+
+      .exit-icon-btn {
+        background: rgba(255, 255, 255, 0.15); // Slight background to make it visible
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px; // Slightly larger touch area
+        border-radius: 50%;
+        transition: all 0.3s ease;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.3);
+          transform: translateX(-4px); // Move slightly left on hover to indicate "back"
+          border-color: rgba(255, 255, 255, 0.5);
+        }
       }
     }
   }
 
   .logout-btn,
+  .exit-btn,
   .login-btn {
-    padding: 12px 28px;
-    background: rgba(255, 255, 255, 0.9);
-    color: #111827;
-    font-size: 16px;
-    font-weight: 600;
+    padding: 10px 24px;
+    background: rgba(255, 255, 255, 0.15); // More transparent
+    color: white; // White text
+    font-size: 15px;
+    font-weight: 500;
     border: 1px solid rgba(255, 255, 255, 0.3);
     cursor: pointer;
-    border-radius: 12px;
+    border-radius: 50px; // Pill shape
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
+    text-decoration: none;
+    backdrop-filter: blur(8px);
 
     &:hover {
       background: rgba(255, 255, 255, 0.25);
       transform: translateY(-2px);
-      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
-      border-color: rgba(255, 255, 255, 0.5);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+      border-color: rgba(255, 255, 255, 0.6);
     }
 
     &:active {
       transform: translateY(0);
     }
+  }
+
+  .auth-buttons {
+    display: flex;
+    align-items: center;
+    gap: 15px;
   }
 
   .login {

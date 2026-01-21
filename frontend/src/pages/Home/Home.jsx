@@ -14,9 +14,19 @@ export default function Home() {
   useEffect(() => {
     const validParamId = id && id !== "null" ? id : null;
     if (validParamId) {
-      sessionStorage.setItem("id", validParamId);
+      const currentStoredId = sessionStorage.getItem("id");
+      const sp = new URLSearchParams(location.search);
+      const categoryInUrl = sp.get("category");
+
+      if (currentStoredId !== validParamId) {
+        sessionStorage.setItem("id", validParamId);
+        sessionStorage.removeItem("categoryId");
+      } else if (!categoryInUrl) {
+        // Agar bir xil restoran bo'lsa ham, lekin URLda kategoriya bo'lmasa - hamma narsani ko'rsatish
+        sessionStorage.removeItem("categoryId");
+      }
     }
-  }, [id]);
+  }, [id, location.search]);
 
   useEffect(() => {
     const rawStoredId = sessionStorage.getItem("id");

@@ -13,6 +13,7 @@ export default function SuperAdmin() {
   const [viewModal, setViewModal] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [restaurants, setRestaurants] = useState([]);
   const [selectedRestaurant, setSelectedRestaurant] = useState(null);
 
@@ -30,29 +31,49 @@ export default function SuperAdmin() {
   }, []);
 
   const handleAddRestaurant = async (data) => {
+    setLoading(true);
     try {
       await createRestaurant(data);
       setViewModal(false);
       const updated = await getRestaurants();
       setRestaurants(updated);
+      toast.success("Restoran muvaffaqiyatli yaratildi!");
     } catch (error) {
-      const data = error.response?.data;
-      const detail = typeof data === 'string' ? data : JSON.stringify(data);
-      toast.error("Restoran yaratishda xatolik: " + (data?.owner_username?.[0] || data?.name?.[0] || data?.logo?.[0] || data?.header_image?.[0] || data?.detail || detail || error.message));
+      console.error(error);
+      const data = error.response?.data || {};
+      // Agar backend { detail: "..." } qaytarsa
+      if (data.detail) {
+        toast.error(data.detail);
+      } else {
+        // Barcha field errorlarini birlashtirib korsatish
+        const messages = Object.values(data).flat().join(", ");
+        toast.error(`Xatolik: ${messages || error.message}`);
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
   const handleEditRestaurant = async (data) => {
+    setLoading(true);
     try {
       if (!selectedRestaurant?.id) return;
       await updateRestaurant(selectedRestaurant.id, data);
       setEditModal(false);
       const updated = await getRestaurants();
       setRestaurants(updated);
+      toast.success("Restoran muvaffaqiyatli yangilandi!");
     } catch (error) {
-      const data = error.response?.data;
-      const detail = typeof data === 'string' ? data : JSON.stringify(data);
-      toast.error("Restoranni tahrirlashda xatolik: " + (data?.name?.[0] || data?.logo?.[0] || data?.header_image?.[0] || data?.detail || detail || error.message));
+      console.error(error);
+      const data = error.response?.data || {};
+      if (data.detail) {
+        toast.error(data.detail);
+      } else {
+        const messages = Object.values(data).flat().join(", ");
+        toast.error(`Xatolik: ${messages || error.message}`);
+      }
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -80,6 +101,7 @@ export default function SuperAdmin() {
             title={"Restorant Qoshish"}
             setShowModal={setViewModal}
             onSubmit={handleAddRestaurant}
+            loading={loading}
           />
         )}
         {editModal && (
@@ -88,6 +110,7 @@ export default function SuperAdmin() {
             title={"Restorantni Tahrirlash"}
             setShowModal={setEditModal}
             onSubmit={handleEditRestaurant}
+            loading={loading}
           />
         )}
         {deleteModal && (

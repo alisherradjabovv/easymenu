@@ -1,5 +1,5 @@
 import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
-import { CiUser } from "react-icons/ci";
+import { CiUser, CiLogout } from "react-icons/ci";
 import { useStore } from "../../store/index.store";
 import bgGuest from "../../assets/images/premium-food.png";
 import bgAdmin from "../../assets/images/admin-bg.png";
@@ -38,30 +38,19 @@ export default function Header() {
   }, [id, dynamicRole]);
 
   const handleLogout = () => {
-    // Capture ID before it gets cleared by logout()
     const currentRestaurantId = sessionStorage.getItem("id") || id;
-
     logout();
-
-    // If we have a restaurant ID, go to that restaurant's public page
-    // so the admin can see the changes they just made.
     if (currentRestaurantId && currentRestaurantId !== 'undefined' && currentRestaurantId !== 'null') {
       navigate(`/restaurants/${currentRestaurantId}`);
     } else {
-      // Otherwise (e.g. SuperAdmin), go to Landing ID
       navigate("/");
     }
   };
 
-  // Determine background image
-  // SuperAdmin gets `bgAdmin`.
-  // Others get their uploaded `header_image` or the creative `easymenuBg`.
   let headerBg = null;
-
   if (dynamicRole === "superAdmin") {
     headerBg = bgAdmin;
   } else {
-    // Falls back to easymenuBg (creative default) if specific header_image is missing
     headerBg = getImageUrl(restaurantData?.header_image) || easymenuBg;
   }
 
@@ -79,22 +68,33 @@ export default function Header() {
         />
       )}
       <div className="overlay"></div>
+
+      {/* Auth buttons (Login only, usually top-right) */}
       <div className="auth-buttons">
-        {dynamicRole === "guest" ? (
+        {dynamicRole === "guest" && (
           <Link to={"/auth/login"} aria-label="Kirish">
             <div className="login">
               <CiUser size={30} aria-hidden="true" />
             </div>
           </Link>
-        ) : (
-          <button className="logout-btn" onClick={handleLogout}>
-            Chiqish
-          </button>
         )}
       </div>
 
       <div className="head-item">
         <div className="item-child">
+          {/* Exit Button - Moved left of title (like a Back button) */}
+          {dynamicRole === "guest" ? (
+            location.state?.fromLanding && (
+              <button className="exit-icon-btn" onClick={() => navigate("/")} aria-label="Chiqish">
+                <CiLogout size={28} style={{ transform: 'rotate(180deg)' }} />
+              </button>
+            )
+          ) : (
+            <button className="exit-icon-btn" onClick={handleLogout} aria-label="Chiqish">
+              <CiLogout size={28} style={{ transform: 'rotate(180deg)' }} />
+            </button>
+          )}
+
           <h2>
             {dynamicRole === "guest"
               ? (restaurantData?.name || "EasyMenu")

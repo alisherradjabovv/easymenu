@@ -197,17 +197,19 @@ class CreateRestaurantSerializer(serializers.ModelSerializer):
         return attrs
 
     def create(self, validated_data):
-        username = validated_data.pop('owner_username')
-        password = validated_data.pop('password')
-        
-        # Create user and profile
-        new_admin = User.objects.create_user(username=username, password=password)
-        Profile.objects.create(user=new_admin, role='RESTAURANTADMIN')
-        
-        # Ensure id is generated explicitly for UUID primary key
-        validated_data['id'] = uuid.uuid4()
-        
-        return Restaurant.objects.create(
-            owner=new_admin,
-            **validated_data
-        )
+        from django.db import transaction
+        with transaction.atomic():
+            username = validated_data.pop('owner_username')
+            password = validated_data.pop('password')
+            
+            # Create user and profile
+            new_admin = User.objects.create_user(username=username, password=password)
+            Profile.objects.create(user=new_admin, role='RESTAURANTADMIN')
+            
+            # Ensure id is generated explicitly for UUID primary key
+            validated_data['id'] = uuid.uuid4()
+            
+            return Restaurant.objects.create(
+                owner=new_admin,
+                **validated_data
+            )

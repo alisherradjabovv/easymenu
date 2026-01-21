@@ -2,7 +2,7 @@ import { useForm } from "react-hook-form";
 import "./ProductModal.scss";
 import CustomInput from "../CustomInput/CustomInput";
 
-export default function ProductModal({ title, setShowModal, arr, onSubmit, initialData }) {
+export default function ProductModal({ title, setShowModal, arr, onSubmit, initialData, loading }) {
   const {
     register,
     handleSubmit,
@@ -27,8 +27,8 @@ export default function ProductModal({ title, setShowModal, arr, onSubmit, initi
           ))}
 
           <div className="actions">
-            <button type="submit" className="save-btn">
-              Saqlash
+            <button type="submit" className="save-btn" disabled={loading}>
+              {loading ? "Saqlanmoqda..." : "Saqlash"}
             </button>
             <button
               type="button"

@@ -32,28 +32,33 @@ export default function Category() {
   }, [restaurantId]);
 
   const handleSelect = (categoryId) => {
-    setActive(categoryId);
-    sessionStorage.setItem("categoryId", String(categoryId));
-    // URL query param'ni yangilaymiz (?category=<id>)
-    const sp = new URLSearchParams(location.search);
-    sp.set("category", String(categoryId));
-    navigate({ pathname: location.pathname, search: `?${sp.toString()}` }, { replace: true });
-    // UIdagi boshqa komponentlarga xabar beramiz
-    try {
-      window.dispatchEvent(
-        new CustomEvent("categorySelected", { detail: String(categoryId) })
-      );
-    } catch (_) { }
+    const newActive = active === String(categoryId) || active === categoryId ? null : categoryId;
+    setActive(newActive);
+
+    if (newActive === null) {
+      sessionStorage.removeItem("categoryId");
+      // URL query param'ni o'chiramiz
+      const sp = new URLSearchParams(location.search);
+      sp.delete("category");
+      navigate({ pathname: location.pathname, search: sp.toString() ? `?${sp.toString()}` : "" }, { replace: true });
+
+      // UIdagi boshqa komponentlarga xabar beramiz
+      window.dispatchEvent(new CustomEvent("categorySelected", { detail: null }));
+    } else {
+      sessionStorage.setItem("categoryId", String(categoryId));
+      const sp = new URLSearchParams(location.search);
+      sp.set("category", String(categoryId));
+      navigate({ pathname: location.pathname, search: `?${sp.toString()}` }, { replace: true });
+
+      window.dispatchEvent(new CustomEvent("categorySelected", { detail: String(categoryId) }));
+    }
   };
 
   // Refreshdan keyin URL'dagi ?category= dan active ni qayta tiklaymiz
   useEffect(() => {
     const sp = new URLSearchParams(location.search);
     const q = sp.get("category");
-    if (q) {
-      setActive(q);
-      sessionStorage.setItem("categoryId", String(q));
-    }
+    setActive(q || null);
   }, [location.search]);
 
   return (
