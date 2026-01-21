@@ -25,7 +25,8 @@ export default function Landing() {
 
     const handleRestaurantClick = (id) => {
         sessionStorage.setItem("id", id);
-        navigate(`/restaurants/${id}`, { state: { fromLanding: true } });
+        sessionStorage.setItem("fromLanding", "true");
+        navigate(`/restaurants/${id}`);
     };
 
     const RestaurantSkeleton = () => (

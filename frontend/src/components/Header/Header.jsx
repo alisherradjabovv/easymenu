@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { getRestaurant, getImageUrl } from "../../services/queries";
 
 export default function Header() {
-  const { logout } = useStore();
+  const { logout, role } = useStore();
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams();
@@ -37,6 +37,13 @@ export default function Header() {
     };
     fetchRestaurantData();
   }, [id, dynamicRole]);
+
+  useEffect(() => {
+    // Safety check: specific clear for admin routes to prevent leaked state
+    if (dynamicRole !== 'guest') {
+      sessionStorage.removeItem("fromLanding");
+    }
+  }, [dynamicRole]);
 
   const handleLogout = () => {
     const currentRestaurantId = sessionStorage.getItem("id") || id;
@@ -84,12 +91,8 @@ export default function Header() {
       <div className="head-item">
         <div className="item-child">
           {/* Exit Button - Moved left of title (like a Back button) */}
-          {dynamicRole === "guest" ? (
+          {dynamicRole === "guest" && sessionStorage.getItem("fromLanding") === "true" && (
             <button className="exit-icon-btn" onClick={() => navigate("/")} aria-label="Chiqish">
-              <FaArrowLeft size={24} />
-            </button>
-          ) : (
-            <button className="exit-icon-btn" onClick={handleLogout} aria-label="Chiqish">
               <FaArrowLeft size={24} />
             </button>
           )}
