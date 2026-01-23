@@ -12,6 +12,8 @@ const SuperAdmin = React.lazy(() => import("../../pages/SuperAdmin/SuperAdmin"))
 const Admin = React.lazy(() => import("../../pages/Admin/Admin"));
 const CategoryPage = React.lazy(() => import("../../pages/Admin/CategoryPage/CategoryPage"));
 
+import MenuPage from "../../pages/Menu/MenuPage";
+
 export default function Router() {
   const restaurantId = sessionStorage.getItem("id");
   const [products, setProducts] = useState();
@@ -19,6 +21,9 @@ export default function Router() {
   return (
     <Suspense fallback={<Loader />}>
       <Routes>
+        {/* Geolocation Menu */}
+        <Route path="/menu" element={<MenuPage />} />
+
         {/* Landing page - asosiy sahifa */}
         <Route path="/" element={<Landing />} />
 

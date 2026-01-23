@@ -7,6 +7,8 @@ from .views import(
     MenuCategoryListView, MenuCategoryCreateView,
     
     MenuItemListCreateView, MenuItemDetailView, MenuItemUpdateView, MenuItemDestroyView,
+    
+    NearestMenuView,
 )
 
 urlpatterns = [
@@ -29,4 +31,7 @@ urlpatterns = [
     path('restaurants/<uuid:restaurant_pk>/categories/<int:category_pk>/items/<int:pk>/', MenuItemDetailView.as_view(), name='item-detail'),
     path('restaurants/<uuid:restaurant_pk>/categories/<int:category_pk>/items/<int:pk>/update/',MenuItemUpdateView.as_view(),name='item-update'),
     path('restaurants/<uuid:restaurant_pk>/categories/<int:category_pk>/items/<int:pk>/delete/', MenuItemDestroyView.as_view(), name='item-delete'),
+    
+    # Geolocation-based Menu
+    path('menu/', NearestMenuView.as_view(), name='nearest-menu'),
 ]

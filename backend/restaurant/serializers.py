@@ -27,6 +27,7 @@ def get_image_representation(instance_image):
     except Exception:
         return None
 
+
 class UserSerializer(serializers.ModelSerializer):
     role = serializers.SerializerMethodField()
 
@@ -164,7 +165,7 @@ class RestaurantSerializer(serializers.ModelSerializer):  # Yangi: Restaurant uc
 
     class Meta:
         model = Restaurant
-        fields = ['id', 'owner', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'is_active', 'is_public', 'created_at', 'updated_at']
+        fields = ['id', 'owner', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'is_active', 'is_public', 'latitude', 'longitude', 'created_at', 'updated_at']
         read_only_fields = ['id', 'owner', 'created_at', 'updated_at']
 
     def create(self, validated_data):
@@ -187,7 +188,7 @@ class CreateRestaurantSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Restaurant
-        fields = ['id', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'owner_username', 'password', 'is_public']
+        fields = ['id', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'owner_username', 'password', 'is_public', 'latitude', 'longitude']
         read_only_fields = ['id']
 
     def validate(self, attrs):
@@ -213,3 +214,66 @@ class CreateRestaurantSerializer(serializers.ModelSerializer):
                 owner=new_admin,
                 **validated_data
             )
+
+
+class RestaurantMenuSerializer(serializers.Serializer):
+    """
+    Geolocation-based menu uchun serializer.
+    Eng yaqin restoran ma'lumotlari, kategoriyalar va menu itemlarini qaytaradi.
+    """
+    restaurant = serializers.SerializerMethodField()
+    categories = serializers.SerializerMethodField()
+    menu_items = serializers.SerializerMethodField()
+
+    def __init__(self, *args, **kwargs):
+        self.distance = kwargs.pop('distance', None)
+        self.category_filter = kwargs.pop('category_filter', None)
+        super().__init__(*args, **kwargs)
+
+    def get_restaurant(self, obj):
+        distance_str = f"{self.distance:.2f} km" if self.distance is not None else None
+        return {
+            'id': str(obj.id),
+            'name': obj.name,
+            'description': obj.description,
+            'address': obj.address,
+            'phone_number': obj.phone_number,
+            'logo': get_image_representation(obj.logo),
+            'header_image': get_image_representation(obj.header_image),
+            'distance': distance_str,
+        }
+
+    def get_categories(self, obj):
+        categories = obj.categories.filter(is_active=True).order_by('order')
+        return [
+            {
+                'id': cat.id,
+                'name': cat.name,
+                'image': get_image_representation(cat.image),
+                'order': cat.order,
+            }
+            for cat in categories
+        ]
+
+    def get_menu_items(self, obj):
+        items = MenuItem.objects.filter(
+            categories__restaurant=obj,
+            is_available=True
+        ).distinct()
+        
+        if self.category_filter:
+            items = items.filter(categories__id=self.category_filter)
+        
+        return [
+            {
+                'id': item.id,
+                'name': item.name,
+                'description': item.description,
+                'price': str(item.price),
+                'image': get_image_representation(item.image),
+                'categories': [cat.id for cat in item.categories.all()],
+                'preparation_time': item.preparation_time,
+                'rating': str(item.rating) if item.rating else None,
+            }
+            for item in items
+        ]

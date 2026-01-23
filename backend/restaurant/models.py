@@ -23,6 +23,8 @@ class Restaurant(models.Model):
     header_image = models.ImageField(upload_to='restaurants/headers/', blank=True, null=True)
     is_active = models.BooleanField(default=True, db_index=True)
     is_public = models.BooleanField(default=True, db_index=True, help_text="Restoranni ommaviy ro'yxatda ko'rsatish")
+    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, help_text="GPS latitude koordinatasi")
+    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, help_text="GPS longitude koordinatasi")
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 

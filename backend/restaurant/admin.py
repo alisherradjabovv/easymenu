@@ -22,6 +22,7 @@ class RestaurantAdmin(admin.ModelAdmin):
         ('Umumiy ma\'lumotlar', {'fields': ('name', 'owner', 'description')}),
         ('Manzil va aloqa', {'fields': ('address', 'phone_number')}),
         ('Brend', {'fields': ('logo',)}),
+        ('Joylashuv (GPS)', {'fields': ('latitude', 'longitude')}),
         ('Status va sana', {'fields': ('is_active', 'created_at', 'updated_at'), 'classes': ('collapse',)}),
     )
 

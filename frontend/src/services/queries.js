@@ -389,6 +389,17 @@ export const deleteItem = async (restaurantId, categoryId, itemId) => {
   return res.data;
 };
 
+// === GEOLOCATION ===
+export const getNearestMenu = async (lat, lon, category = null) => {
+  const params = new URLSearchParams({ lat, lon });
+  if (category) {
+    params.append('category', category);
+  }
+
+  const res = await axios.get(`${API_URL}/menu/?${params.toString()}`);
+  return res.data;
+};
+
 // === LOGIN (admin/superadmin uchun) ===
 export const adminLogin = async (username, password) => {
   const res = await axios.post(`${API_URL}/login/`, { username, password });

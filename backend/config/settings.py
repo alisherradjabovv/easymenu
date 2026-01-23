@@ -27,9 +27,9 @@ load_dotenv(BASE_DIR / '.env')
 SECRET_KEY = 'django-insecure-5w^-d-e2*&q&g_#5%sbo9xb8qh10e-6yyl)8revnjk@pf@1bwy'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DEBUG', 'False') == 'True'
+DEBUG = os.getenv('DEBUG', 'False').lower() in ('true', '1', 'yes')
 
-ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'menu.startpetrol.uz,localhost,127.0.0.1').split(',')
+ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', 'easymenu.uz,localhost,127.0.0.1').split(',')
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 # Application definition
@@ -91,8 +91,6 @@ if os.getenv('DATABASE_URL'):
 
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
-# Database
-# https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
 if os.getenv('POSTGRES_HOST'):
     DATABASES = {
@@ -101,7 +99,7 @@ if os.getenv('POSTGRES_HOST'):
             'NAME': os.getenv('POSTGRES_DB', 'online_menu'),
             'USER': os.getenv('POSTGRES_USER', 'postgres'),
             'PASSWORD': os.getenv('POSTGRES_PASSWORD', 'postgres'),
-            'HOST': os.getenv('POSTGRES_HOST', 'db'),
+            'HOST': os.getenv('POSTGRES_HOST', 'localhost'),
             'PORT': os.getenv('POSTGRES_PORT', '5432'),
             'CONN_MAX_AGE': 600, # Persistent connections for performance
         }
