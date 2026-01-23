@@ -111,6 +111,7 @@ export default function SuperAdmin() {
             setShowModal={setEditModal}
             onSubmit={handleEditRestaurant}
             loading={loading}
+            initialData={selectedRestaurant}
           />
         )}
         {deleteModal && (
@@ -132,11 +133,14 @@ export default function SuperAdmin() {
               key={restaurant.id}
               data={restaurant}
               setEditModal={() => {
-                setSelectedRestaurant(restaurant);
+                setSelectedRestaurant({
+                  ...restaurant,
+                  newName: restaurant.name,
+                  username: restaurant.owner?.username,
+                  latitude: restaurant.latitude,
+                  longitude: restaurant.longitude
+                });
                 setEditModal(true);
-                setValue("name", restaurant.name);
-                // owner is now { user: 1, username: "...", role: "..." }
-                setValue("username", restaurant.owner?.username);
               }}
               setDeleteModal={() => { setSelectedRestaurant(restaurant); setDeleteModal(true); }}
             />

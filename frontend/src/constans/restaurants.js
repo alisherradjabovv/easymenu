@@ -43,6 +43,20 @@ export const RestaurantEdit = [
     placeholder: "restoran fon rasmi (ixtiyoriy)",
     rules: {},
   },
+  {
+    type: "text",
+    name: "latitude",
+    label: "GPS Latitude",
+    placeholder: "masalan: 41.3111",
+    rules: { required: "latitude kiritish majburiy" },
+  },
+  {
+    type: "text",
+    name: "longitude",
+    label: "GPS Longitude",
+    placeholder: "masalan: 69.2797",
+    rules: { required: "longitude kiritish majburiy" },
+  },
 ];
 
 export const RestaurantAdd = [
@@ -89,5 +103,19 @@ export const RestaurantAdd = [
       minLength: { value: 8, message: "8 ta belgidan kop bolishi kerak" },
       maxLength: { value: 20, message: "20 ta belgidan oshmasin" },
     },
+  },
+  {
+    type: "text",
+    name: "latitude",
+    label: "GPS Latitude",
+    placeholder: "masalan: 41.3111",
+    rules: { required: "latitude kiritish majburiy" },
+  },
+  {
+    type: "text",
+    name: "longitude",
+    label: "GPS Longitude",
+    placeholder: "masalan: 69.2797",
+    rules: { required: "longitude kiritish majburiy" },
   },
 ];

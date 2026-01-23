@@ -180,6 +180,8 @@ export const createRestaurant = async (data) => {
   if (logoFile) formData.append("logo", logoFile);
   if (headerFile) formData.append("header_image", headerFile);
 
+  if (data.latitude) formData.append("latitude", data.latitude);
+  if (data.longitude) formData.append("longitude", data.longitude);
 
   const res = await axios.post(endpoint, formData, {
     headers: {
@@ -203,6 +205,8 @@ export const updateRestaurant = async (id, data) => {
   if (logoFile) formData.append("logo", logoFile);
   if (headerFile) formData.append("header_image", headerFile);
 
+  if (data.latitude) formData.append("latitude", data.latitude);
+  if (data.longitude) formData.append("longitude", data.longitude);
 
   const res = await axios.put(endpoint, formData, {
     headers: {

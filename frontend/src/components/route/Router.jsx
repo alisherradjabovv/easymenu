@@ -55,7 +55,7 @@ export default function Router() {
           element={<CategoryPage products={products} />}
         />
 
-        {/* Noma'lum yo'llar uchun - agar restaurantId bo'lmasa asosiy sahifaga */}
+        {/* Noma'lum yo'llar uchun */}
         <Route
           path="*"
           element={<Navigate to={restaurantId && restaurantId !== "null" ? `/restaurants/${restaurantId}` : "/"} replace />}
