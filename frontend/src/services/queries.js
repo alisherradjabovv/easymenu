@@ -146,13 +146,18 @@ axios.interceptors.response.use(
 
 // === RESTORANLAR ===
 export const getRestaurants = async () => {
-  const token = localStorage.getItem("access");
-  const res = await axios.get(`${API_URL}/restaurants/`, {
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-  });
-  return res.data.results;
+  try {
+    const token = localStorage.getItem("access");
+    const res = await axios.get(`${API_URL}/restaurants/`, {
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    });
+    return res.data.results || res.data || [];
+  } catch (error) {
+    console.error("Restoranlarni olishda xato:", error);
+    return [];
+  }
 };
 
 export const getRestaurant = async (id) => {
@@ -180,8 +185,7 @@ export const createRestaurant = async (data) => {
   if (logoFile) formData.append("logo", logoFile);
   if (headerFile) formData.append("header_image", headerFile);
 
-  if (data.latitude) formData.append("latitude", data.latitude);
-  if (data.longitude) formData.append("longitude", data.longitude);
+  if (data.tables_count) formData.append("tables_count", data.tables_count);
 
   const res = await axios.post(endpoint, formData, {
     headers: {
@@ -205,8 +209,7 @@ export const updateRestaurant = async (id, data) => {
   if (logoFile) formData.append("logo", logoFile);
   if (headerFile) formData.append("header_image", headerFile);
 
-  if (data.latitude) formData.append("latitude", data.latitude);
-  if (data.longitude) formData.append("longitude", data.longitude);
+  if (data.tables_count) formData.append("tables_count", data.tables_count);
 
   const res = await axios.put(endpoint, formData, {
     headers: {
@@ -250,7 +253,7 @@ export const getCategories = async (restaurantId) => {
       },
     }
   );
-  return res.data.results;
+  return res.data.results || res.data || [];
 };
 
 export const getCategory = async (restaurantId, categoryId) => {
@@ -312,7 +315,7 @@ export const getItems = async (restaurantId, categoryId) => {
       },
     }
   );
-  return res.data.results;
+  return res.data.results || res.data || [];
 };
 
 export const getAllRestaurantItems = async (restaurantId) => {
@@ -325,7 +328,7 @@ export const getAllRestaurantItems = async (restaurantId) => {
       },
     }
   );
-  return res.data.results || res.data;
+  return res.data.results || res.data || [];
 };
 
 
@@ -393,14 +396,49 @@ export const deleteItem = async (restaurantId, categoryId, itemId) => {
   return res.data;
 };
 
-// === GEOLOCATION ===
-export const getNearestMenu = async (lat, lon, category = null) => {
-  const params = new URLSearchParams({ lat, lon });
-  if (category) {
-    params.append('category', category);
-  }
+// === DYNAMIC QR ===
+export const getQRs = async () => {
+  const token = localStorage.getItem("access");
+  const res = await axios.get(`${API_URL}/qrs/`, {
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+  return res.data.results || res.data || [];
+};
 
-  const res = await axios.get(`${API_URL}/menu/?${params.toString()}`);
+export const createQR = async (data) => {
+  const token = localStorage.getItem("access");
+  const res = await axios.post(`${API_URL}/qrs/`, data, {
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+  return res.data;
+};
+
+export const updateQR = async (id, data) => {
+  const token = localStorage.getItem("access");
+  const res = await axios.patch(`${API_URL}/qrs/${id}/`, data, {
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+  return res.data;
+};
+
+export const deleteQR = async (id) => {
+  const token = localStorage.getItem("access");
+  const res = await axios.delete(`${API_URL}/qrs/${id}/`, {
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+  return res.data;
+};
+
+export const resolveQR = async (code) => {
+  const res = await axios.get(`${API_URL}/qrs/resolve/${code}/`);
   return res.data;
 };
 

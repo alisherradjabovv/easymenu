@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
 import Footer from "../../components/Footer/Footer";
 import Header from "../../components/Header/Header";
@@ -123,9 +124,22 @@ export default function SuperAdmin() {
         )}
         <div className="head">
           <div className="title">Restaurants</div>
-          <button className="plus" onClick={() => setViewModal(true)}>
-            +
-          </button>
+          <div className="actions" style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
+            <Link to="/super-admin/qrs" className="qr-link" style={{
+              background: '#333',
+              color: 'white',
+              padding: '8px 15px',
+              borderRadius: '8px',
+              textDecoration: 'none',
+              fontSize: '0.9rem',
+              fontWeight: '600'
+            }}>
+              QR Boshqaruvi
+            </Link>
+            <button className="plus" onClick={() => setViewModal(true)}>
+              +
+            </button>
+          </div>
         </div>
         <div className="cards">
           {restaurants.map((restaurant) => (
@@ -137,8 +151,7 @@ export default function SuperAdmin() {
                   ...restaurant,
                   newName: restaurant.name,
                   username: restaurant.owner?.username,
-                  latitude: restaurant.latitude,
-                  longitude: restaurant.longitude
+                  tables_count: restaurant.tables_count
                 });
                 setEditModal(true);
               }}

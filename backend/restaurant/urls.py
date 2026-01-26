@@ -7,8 +7,8 @@ from .views import(
     MenuCategoryListView, MenuCategoryCreateView,
     
     MenuItemListCreateView, MenuItemDetailView, MenuItemUpdateView, MenuItemDestroyView,
-    
-    NearestMenuView,
+    AllRestaurantItemsView,
+    TableQRListView, TableQRDetailView, ResolveQRView,
 )
 
 urlpatterns = [
@@ -27,11 +27,14 @@ urlpatterns = [
     path('restaurants/<uuid:restaurant_pk>/categories/<int:pk>/delete/', MenuCategoryDestroyView.as_view(), name='category-delete'),
     
     #Item Urls
+    path('restaurants/<uuid:restaurant_pk>/items/', AllRestaurantItemsView.as_view(), name='all-restaurant-items'),
     path('restaurants/<uuid:restaurant_pk>/categories/<int:category_pk>/items/', MenuItemListCreateView.as_view(), name='item-list-create'),
     path('restaurants/<uuid:restaurant_pk>/categories/<int:category_pk>/items/<int:pk>/', MenuItemDetailView.as_view(), name='item-detail'),
     path('restaurants/<uuid:restaurant_pk>/categories/<int:category_pk>/items/<int:pk>/update/',MenuItemUpdateView.as_view(),name='item-update'),
     path('restaurants/<uuid:restaurant_pk>/categories/<int:category_pk>/items/<int:pk>/delete/', MenuItemDestroyView.as_view(), name='item-delete'),
     
-    # Geolocation-based Menu
-    path('menu/', NearestMenuView.as_view(), name='nearest-menu'),
+    # Dynamic QR Mapping
+    path('qrs/', TableQRListView.as_view(), name='qr-list'),
+    path('qrs/<int:pk>/', TableQRDetailView.as_view(), name='qr-detail'),
+    path('qrs/resolve/<str:code>/', ResolveQRView.as_view(), name='qr-resolve'),
 ]

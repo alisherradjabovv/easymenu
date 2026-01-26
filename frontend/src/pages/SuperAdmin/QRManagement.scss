@@ -1,0 +1,155 @@
+.qr-mgmt-container {
+    min-height: 100vh;
+    background: #f4f7f6;
+    display: flex;
+    flex-direction: column;
+
+    .qr-content {
+        flex: 1;
+        max-width: 1000px;
+        margin: 40px auto;
+        padding: 0 20px;
+        width: 100%;
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+            font-size: 1.5rem;
+        }
+
+        section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            margin-bottom: 30px;
+        }
+    }
+
+    .add-form {
+        display: flex;
+        gap: 10px;
+        margin-bottom: 15px;
+
+        input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #eee;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: 0.3s;
+
+            &:focus {
+                border-color: #ff4d4d;
+                outline: none;
+            }
+        }
+
+        button {
+            padding: 0 25px;
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+
+            &:hover {
+                background: #e60000;
+            }
+        }
+    }
+
+    .hint {
+        font-size: 0.85rem;
+        color: #888;
+
+        code {
+            background: #f0f0f0;
+            padding: 2px 5px;
+            border-radius: 4px;
+            color: #ff4d4d;
+        }
+    }
+
+    .qr-table-wrapper {
+        overflow-x: auto;
+    }
+
+    .qr-table {
+        width: 100%;
+        border-collapse: collapse;
+
+        th,
+        td {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            font-weight: 600;
+            color: #666;
+            background: #fafafa;
+        }
+
+        .code-cell {
+            font-family: monospace;
+            font-weight: bold;
+            color: #ff4d4d;
+            font-size: 1.1rem;
+        }
+
+        select,
+        .table-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        .table-input {
+            width: 60px;
+            text-align: center;
+        }
+
+        .del-btn {
+            color: #ff4d4d;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+            text-decoration: underline;
+
+            &:hover {
+                color: #e60000;
+            }
+        }
+    }
+}
+
+.qr-loader {
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: #ff4d4d;
+}
+
+@media (max-width: 600px) {
+    .qr-content {
+        margin: 20px auto;
+    }
+
+    .qr-table {
+        font-size: 0.9rem;
+
+        th,
+        td {
+            padding: 10px 5px;
+        }
+    }
+}

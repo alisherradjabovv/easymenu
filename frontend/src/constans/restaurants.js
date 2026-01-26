@@ -17,7 +17,6 @@ export const RestaurantEdit = [
       maxLength: { value: 20, message: "20 ta belgidan oshmasin" },
     },
   },
-
   {
     type: "text",
     name: "password",
@@ -44,18 +43,11 @@ export const RestaurantEdit = [
     rules: {},
   },
   {
-    type: "text",
-    name: "latitude",
-    label: "GPS Latitude",
-    placeholder: "masalan: 41.3111",
-    rules: { required: "latitude kiritish majburiy" },
-  },
-  {
-    type: "text",
-    name: "longitude",
-    label: "GPS Longitude",
-    placeholder: "masalan: 69.2797",
-    rules: { required: "longitude kiritish majburiy" },
+    type: "number",
+    name: "tables_count",
+    label: "Stollar soni (QR kod uchun)",
+    placeholder: "masalan: 10",
+    rules: {},
   },
 ];
 
@@ -92,7 +84,6 @@ export const RestaurantAdd = [
       maxLength: { value: 20, message: "20 ta belgidan oshmasin" },
     },
   },
-
   {
     type: "text",
     name: "password",
@@ -105,17 +96,10 @@ export const RestaurantAdd = [
     },
   },
   {
-    type: "text",
-    name: "latitude",
-    label: "GPS Latitude",
-    placeholder: "masalan: 41.3111",
-    rules: { required: "latitude kiritish majburiy" },
-  },
-  {
-    type: "text",
-    name: "longitude",
-    label: "GPS Longitude",
-    placeholder: "masalan: 69.2797",
-    rules: { required: "longitude kiritish majburiy" },
+    type: "number",
+    name: "tables_count",
+    label: "Stollar soni (QR kod uchun)",
+    placeholder: "masalan: 10",
+    rules: {},
   },
 ];

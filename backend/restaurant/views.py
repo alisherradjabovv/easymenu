@@ -1,18 +1,15 @@
 from django.shortcuts import get_object_or_404
-from rest_framework import generics, status, permissions
-from rest_framework.decorators import api_view, permission_classes
-from rest_framework.response import Response
-from rest_framework.exceptions import PermissionDenied
 from rest_framework.views import APIView
-from .models import Restaurant, MenuCategory, MenuItem
+from rest_framework.response import Response
+from rest_framework import status, permissions
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.exceptions import PermissionDenied
+from .models import Restaurant, MenuCategory, MenuItem, TableQR
 from .permissions import IsRestaurantAdmin, IsSuperAdmin, IsReadOnly, IsRestaurantAdminOrSuperAdmin
 from .serializers import (
     LoginSerializer, TokenSerializer, MenuItemSerializer, MenuCategorySerializer,
-    RestaurantSerializer, CreateRestaurantSerializer, RestaurantMenuSerializer
+    RestaurantSerializer, CreateRestaurantSerializer, TableQRSerializer, RestaurantMenuSerializer
 )
-from .utils import calculate_distance
-from rest_framework.generics import ListAPIView, CreateAPIView, RetrieveAPIView, UpdateAPIView, DestroyAPIView, ListCreateAPIView, RetrieveUpdateDestroyAPIView
-from rest_framework_simplejwt.authentication import JWTAuthentication
 
 @api_view(['POST'])
 @permission_classes([permissions.AllowAny])
@@ -24,230 +21,191 @@ def login_view(request):
         return Response(token_data, status=status.HTTP_200_OK)
     return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-
-class RestaurantListView(ListAPIView):
-    queryset = Restaurant.objects.all()
-    serializer_class = RestaurantSerializer
+class RestaurantListView(APIView):
     permission_classes = [permissions.AllowAny]
-    authentication_classes = ()  # Bosh sahifa uchun autentifikatsiya shart emas
+    def get(self, request):
+        restaurants = Restaurant.objects.all()
+        serializer = RestaurantSerializer(restaurants, many=True)
+        return Response(serializer.data)
 
+class RestaurantDetailView(APIView):
+    permission_classes = [IsReadOnly | IsRestaurantAdmin | IsSuperAdmin]
+    def get(self, request, pk):
+        restaurant = get_object_or_404(Restaurant, pk=pk)
+        serializer = RestaurantSerializer(restaurant)
+        return Response(serializer.data)
 
-class RestaurantDetailView(RetrieveAPIView):
-    queryset = Restaurant.objects.all()
-    serializer_class = RestaurantSerializer
-    permission_classes = [IsReadOnly | IsRestaurantAdmin | IsSuperAdmin]  # User ko'radi, Admin o'zini
-
-
-class CreateRestaurantView(CreateAPIView):
-    serializer_class = CreateRestaurantSerializer
+class CreateRestaurantView(APIView):
     permission_classes = [IsSuperAdmin]
+    def post(self, request):
+        serializer = CreateRestaurantSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-
-class RestaurantUpdateView(UpdateAPIView):
-    queryset = Restaurant.objects.all()
-    serializer_class = RestaurantSerializer
+class RestaurantUpdateView(APIView):
     permission_classes = [IsSuperAdmin]
-    lookup_field = 'pk'
+    def put(self, request, pk):
+        restaurant = get_object_or_404(Restaurant, pk=pk)
+        serializer = RestaurantSerializer(restaurant, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-
-class RestaurantDestroyView(DestroyAPIView):
-    queryset = Restaurant.objects.all()
-    serializer_class = RestaurantSerializer
+class RestaurantDestroyView(APIView):
     permission_classes = [IsSuperAdmin]
-    lookup_field = 'pk'
+    def delete(self, request, pk):
+        restaurant = get_object_or_404(Restaurant, pk=pk)
+        restaurant.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
-
-class MenuCategoryListView(ListAPIView):
-    serializer_class = MenuCategorySerializer
+# === CATEGORIES ===
+class MenuCategoryListView(APIView):
     permission_classes = [IsReadOnly]
+    def get(self, request, restaurant_pk):
+        categories = MenuCategory.objects.filter(restaurant_id=restaurant_pk)
+        serializer = MenuCategorySerializer(categories, many=True)
+        return Response(serializer.data)
 
-    def get_queryset(self):
-        restaurant_pk = self.kwargs.get('restaurant_pk')
-        return MenuCategory.objects.filter(restaurant_id=restaurant_pk)
-
-
-class MenuCategoryCreateView(CreateAPIView):
-    serializer_class = MenuCategorySerializer
+class MenuCategoryCreateView(APIView):
     permission_classes = [IsRestaurantAdminOrSuperAdmin]
-
-    def perform_create(self, serializer):
-        restaurant = get_object_or_404(Restaurant, pk=self.kwargs['restaurant_pk'])
-        if (
-            self.request.user.profile.role == 'RESTAURANTADMIN'
-            and restaurant.owner != self.request.user
-            ):
+    def post(self, request, restaurant_pk):
+        restaurant = get_object_or_404(Restaurant, pk=restaurant_pk)
+        if request.user.profile.role == 'RESTAURANTADMIN' and restaurant.owner != request.user:
             raise PermissionDenied("Bu restoran sizga tegishli emas.")
-        serializer.save(restaurant=restaurant)
+        serializer = MenuCategorySerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(restaurant=restaurant)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-
-class MenuCategoryUpdateView(UpdateAPIView):
-    serializer_class = MenuCategorySerializer
+class MenuCategoryUpdateView(APIView):
     permission_classes = [IsRestaurantAdminOrSuperAdmin]
-    lookup_field = 'pk'
+    def put(self, request, restaurant_pk, pk):
+        category = get_object_or_404(MenuCategory, pk=pk, restaurant_id=restaurant_pk)
+        serializer = MenuCategorySerializer(category, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-    def get_queryset(self):
-        restaurant_pk = self.kwargs.get('restaurant_pk')
-        return MenuCategory.objects.filter(restaurant_id=restaurant_pk)
-
-
-class MenuCategoryDetailView(RetrieveAPIView):
-    serializer_class = MenuCategorySerializer
+class MenuCategoryDetailView(APIView):
     permission_classes = [IsReadOnly]
-    lookup_field = 'pk'
+    def get(self, request, restaurant_pk, pk):
+        category = get_object_or_404(MenuCategory, pk=pk, restaurant_id=restaurant_pk)
+        serializer = MenuCategorySerializer(category)
+        return Response(serializer.data)
 
-    def get_queryset(self):
-        restaurant_pk = self.kwargs.get('restaurant_pk')
-        return MenuCategory.objects.filter(restaurant_id=restaurant_pk)
-
-
-class MenuCategoryDestroyView(DestroyAPIView):
-    serializer_class = MenuCategorySerializer
+class MenuCategoryDestroyView(APIView):
     permission_classes = [IsRestaurantAdminOrSuperAdmin]
-    lookup_field = 'pk'
+    def delete(self, request, restaurant_pk, pk):
+        category = get_object_or_404(MenuCategory, pk=pk, restaurant_id=restaurant_pk)
+        category.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
-    def get_queryset(self):
-        restaurant_pk = self.kwargs.get('restaurant_pk')
-        return MenuCategory.objects.filter(restaurant_id=restaurant_pk)
-
-
-class MenuItemListCreateView(ListCreateAPIView):
-    serializer_class = MenuItemSerializer
-    authentication_classes = [JWTAuthentication]
-
+# === ITEMS ===
+class MenuItemListCreateView(APIView):
     def get_permissions(self):
-        if self.request.method == 'GET':
-            return [IsReadOnly()]
+        if self.request.method == 'GET': return [IsReadOnly()]
         return [(IsRestaurantAdmin | IsSuperAdmin)()]
 
-    def get_queryset(self):
-        restaurant_pk = self.kwargs['restaurant_pk']
-        category_pk = self.kwargs['category_pk']
-        return MenuItem.objects.filter(
-            categories__id=category_pk, 
-            categories__restaurant_id=restaurant_pk
-        ).prefetch_related('categories').distinct()
+    def get(self, request, restaurant_pk, category_pk):
+        items = MenuItem.objects.filter(categories__id=category_pk, categories__restaurant_id=restaurant_pk).distinct()
+        serializer = MenuItemSerializer(items, many=True)
+        return Response(serializer.data)
 
-    def perform_create(self, serializer):
-        restaurant_pk = self.kwargs['restaurant_pk']
-        category_pk = self.kwargs['category_pk']
+    def post(self, request, restaurant_pk, category_pk):
         category = get_object_or_404(MenuCategory, pk=category_pk, restaurant_id=restaurant_pk)
-        
-        if self.request.user.profile.role == 'RESTAURANTADMIN' and category.restaurant.owner != self.request.user:
+        if request.user.profile.role == 'RESTAURANTADMIN' and category.restaurant.owner != request.user:
             raise PermissionDenied("Bu kategoriya sizga tegishli emas.")
-            
-        item = serializer.save()
-        if category not in item.categories.all():
+        serializer = MenuItemSerializer(data=request.data)
+        if serializer.is_valid():
+            item = serializer.save()
             item.categories.add(category)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-
-class MenuItemDetailView(RetrieveUpdateDestroyAPIView):
-    serializer_class = MenuItemSerializer
-    authentication_classes = [JWTAuthentication]
-    lookup_field = 'pk'
-
+class MenuItemDetailView(APIView):
     def get_permissions(self):
-        if self.request.method == 'GET':
-            return [IsReadOnly()]
+        if self.request.method == 'GET': return [IsReadOnly()]
         return [(IsRestaurantAdmin | IsSuperAdmin)()]
 
-    def get_queryset(self):
-        restaurant_pk = self.kwargs['restaurant_pk']
-        category_pk = self.kwargs['category_pk']
-        return MenuItem.objects.filter(categories__id=category_pk, categories__restaurant_id=restaurant_pk).distinct()
+    def get(self, request, restaurant_pk, category_pk, pk):
+        item = get_object_or_404(MenuItem, pk=pk, categories__id=category_pk)
+        serializer = MenuItemSerializer(item)
+        return Response(serializer.data)
+
+class MenuItemUpdateView(APIView):
+    permission_classes = [IsRestaurantAdminOrSuperAdmin]
+    def put(self, request, restaurant_pk, category_pk, pk):
+        item = get_object_or_404(MenuItem, pk=pk, categories__id=category_pk)
+        serializer = MenuItemSerializer(item, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class MenuItemDestroyView(APIView):
+    permission_classes = [IsRestaurantAdminOrSuperAdmin]
+    def delete(self, request, restaurant_pk, category_pk, pk):
+        item = get_object_or_404(MenuItem, pk=pk, categories__id=category_pk)
+        item.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+class AllRestaurantItemsView(APIView):
+    permission_classes = [IsReadOnly]
+    def get(self, request, restaurant_pk):
+        items = MenuItem.objects.filter(categories__restaurant_id=restaurant_pk).distinct()
+        serializer = MenuItemSerializer(items, many=True)
+        return Response(serializer.data)
+
+# === DYNAMIC QR & RESOLVE ===
+class TableQRListView(APIView):
+    permission_classes = [IsSuperAdmin]
+    def get(self, request):
+        qrs = TableQR.objects.all()
+        serializer = TableQRSerializer(qrs, many=True)
+        return Response(serializer.data)
     
+    def post(self, request):
+        serializer = TableQRSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
-class MenuItemUpdateView(UpdateAPIView):
-    serializer_class = MenuItemSerializer
-    lookup_field = 'pk'
-
-    def get_queryset(self):
-        return MenuItem.objects.filter(
-            categories__id=self.kwargs['category_pk'],
-            categories__restaurant_id=self.kwargs['restaurant_pk']
-        )
-       
-
-class MenuItemDestroyView(DestroyAPIView):
-    serializer_class = MenuItemSerializer
-    lookup_field = 'pk'
-
-    def get_queryset(self):
-        return MenuItem.objects.filter(
-            categories__id = self.kwargs['category_pk'],
-            categories__restaurant_id = self.kwargs['restaurant_pk']
-        )
-
-
-class NearestMenuView(APIView):
-    """
-    Geolocation asosida eng yaqin restoran menusini qaytarish.
+class TableQRDetailView(APIView):
+    permission_classes = [IsSuperAdmin]
+    def patch(self, request, pk):
+        qr = get_object_or_404(TableQR, pk=pk)
+        serializer = TableQRSerializer(qr, data=request.data, partial=True)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
     
-    Query params:
-        - lat: Foydalanuvchi latitude (majburiy)
-        - lon: Foydalanuvchi longitude (majburiy)
-        - category: Kategoriya ID (ixtiyoriy, filtrlash uchun)
-    """
+    def delete(self, request, pk):
+        qr = get_object_or_404(TableQR, pk=pk)
+        qr.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+class ResolveQRView(APIView):
+    """Universal kod orqali restoran menyusini to'g'ridan-to'g'ri olish"""
     permission_classes = [permissions.AllowAny]
     authentication_classes = ()
 
-    def get(self, request):
-        # GPS koordinatalarini olish
-        lat_str = request.query_params.get('lat')
-        lon_str = request.query_params.get('lon')
-        category_filter = request.query_params.get('category')
-
-        # Validatsiya
-        if not lat_str or not lon_str:
+    def get(self, request, code):
+        table_qr = get_object_or_404(TableQR, code=code, is_active=True)
+        if not table_qr.restaurant:
             return Response(
-                {'error': 'GPS koordinatalari (lat va lon) majburiy.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        try:
-            user_lat = float(lat_str)
-            user_lon = float(lon_str)
-        except ValueError:
-            return Response(
-                {'error': 'GPS koordinatalari noto\'g\'ri formatda.'},
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        # Aktiv va GPS koordinatalari bor restaranlarni olish
-        restaurants = Restaurant.objects.filter(
-            is_active=True,
-            latitude__isnull=False,
-            longitude__isnull=False
-        )
-
-        if not restaurants.exists():
-            return Response(
-                {'error': 'Hozircha faol restoran topilmadi.'},
+                {"error": "Bu QR kod hali restoranga biriktirilmagan."},
                 status=status.HTTP_404_NOT_FOUND
             )
-
-        # Eng yaqin restaranni topish
-        nearest = None
-        min_distance = float('inf')
-
-        for restaurant in restaurants:
-            distance = calculate_distance(
-                user_lat, user_lon,
-                float(restaurant.latitude), float(restaurant.longitude)
-            )
-            if distance < min_distance:
-                min_distance = distance
-                nearest = restaurant
-
-        if not nearest:
-            return Response(
-                {'error': 'Yaqin restoran topilmadi.'},
-                status=status.HTTP_404_NOT_FOUND
-            )
-
-        # Serializer bilan javob qaytarish
-        serializer = RestaurantMenuSerializer(
-            nearest,
-            distance=min_distance,
-            category_filter=category_filter
-        )
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        
+        serializer = RestaurantMenuSerializer(table_qr.restaurant)
+        data = serializer.data
+        data['table_num'] = table_qr.table_num
+        
+        return Response(data, status=status.HTTP_200_OK)

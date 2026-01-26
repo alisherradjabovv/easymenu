@@ -26,7 +26,25 @@ export default function CategoryPage({ products }) {
   const [items, setItems] = useState(products || []);
 
   useEffect(() => {
-    setItems(products || []);
+    if (products && products.length > 0) {
+      setItems(products);
+    } else {
+      // Agar products props yo'q bo'lsa (masalan refresh bo'lganda), API dan olamiz
+      const fetchData = async () => {
+        const restaurantId = sessionStorage.getItem("id");
+        const categoryId = sessionStorage.getItem("categoryId");
+        if (restaurantId && categoryId) {
+          try {
+            const { getItems } = await import("../../../services/queries");
+            const data = await getItems(restaurantId, categoryId);
+            setItems(data || []);
+          } catch (e) {
+            console.error("Fetch items failed:", e);
+          }
+        }
+      };
+      fetchData();
+    }
   }, [products]);
 
 

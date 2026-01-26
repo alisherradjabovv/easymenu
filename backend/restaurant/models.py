@@ -23,8 +23,7 @@ class Restaurant(models.Model):
     header_image = models.ImageField(upload_to='restaurants/headers/', blank=True, null=True)
     is_active = models.BooleanField(default=True, db_index=True)
     is_public = models.BooleanField(default=True, db_index=True, help_text="Restoranni ommaviy ro'yxatda ko'rsatish")
-    latitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, help_text="GPS latitude koordinatasi")
-    longitude = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, help_text="GPS longitude koordinatasi")
+    tables_count = models.PositiveIntegerField(default=0, help_text="Restoran stollari soni (QR kod uchun)")
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -185,3 +184,26 @@ class Profile(models.Model):
 
     def __str__(self):
         return f"{self.user.username} - {self.role}"
+
+class TableQR(models.Model):
+    code = models.CharField(max_length=20, unique=True, help_text="QR kodning noyob identifikatori (masalan: 001)")
+    restaurant = models.ForeignKey(
+        Restaurant,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='table_qrs',
+        help_text="Ushbu QR kod biriktirilgan restoran"
+    )
+    table_num = models.PositiveIntegerField(null=True, blank=True, help_text="Stol raqami")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"{self.code} -> {self.restaurant.name if self.restaurant else 'Unlinked'}"
+
+    class Meta:
+        verbose_name = "Table QR"
+        verbose_name_plural = "Table QRs"
+        ordering = ['code']

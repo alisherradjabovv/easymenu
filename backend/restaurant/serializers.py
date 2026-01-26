@@ -2,7 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth import authenticate, get_user_model
 from django.core.files.base import ContentFile
 from rest_framework_simplejwt.tokens import RefreshToken
-from .models import Restaurant, MenuCategory, MenuItem, Profile
+from .models import Restaurant, MenuCategory, MenuItem, Profile, TableQR
 from drf_extra_fields.fields import Base64ImageField
 import base64
 import mimetypes
@@ -51,8 +51,12 @@ class LoginSerializer(serializers.Serializer):
         if not username or not password:
             raise serializers.ValidationError("Iltimos, login va parolni kiriting.")
         
-        # Username case-insensitive bo'lishi uchun kichik harflarga o'giramiz
-        user = authenticate(username=username.lower(), password=password)
+        # Username'ni kiritilganicha qoldiramiz (Django o'zi tekshiradi)
+        user = authenticate(username=username, password=password)
+        if not user:
+            # Agar kiritilgan username bilan o'xshama sa, kichik harflar bilan ham urinib ko'ramiz
+            user = authenticate(username=username.lower(), password=password)
+            
         if not user:
             raise serializers.ValidationError("Login yoki parol xato.")
         attrs["user"] = user
@@ -165,7 +169,7 @@ class RestaurantSerializer(serializers.ModelSerializer):  # Yangi: Restaurant uc
 
     class Meta:
         model = Restaurant
-        fields = ['id', 'owner', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'is_active', 'is_public', 'latitude', 'longitude', 'created_at', 'updated_at']
+        fields = ['id', 'owner', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'is_active', 'is_public', 'tables_count', 'created_at', 'updated_at']
         read_only_fields = ['id', 'owner', 'created_at', 'updated_at']
 
     def create(self, validated_data):
@@ -188,7 +192,7 @@ class CreateRestaurantSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Restaurant
-        fields = ['id', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'owner_username', 'password', 'is_public', 'latitude', 'longitude']
+        fields = ['id', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'owner_username', 'password', 'is_public']
         read_only_fields = ['id']
 
     def validate(self, attrs):
@@ -216,64 +220,30 @@ class CreateRestaurantSerializer(serializers.ModelSerializer):
             )
 
 
-class RestaurantMenuSerializer(serializers.Serializer):
-    """
-    Geolocation-based menu uchun serializer.
-    Eng yaqin restoran ma'lumotlari, kategoriyalar va menu itemlarini qaytaradi.
-    """
-    restaurant = serializers.SerializerMethodField()
-    categories = serializers.SerializerMethodField()
+class TableQRSerializer(serializers.ModelSerializer):
+    restaurant_name = serializers.CharField(source='restaurant.name', read_only=True)
+
+    class Meta:
+        model = TableQR
+        fields = ['id', 'code', 'restaurant', 'restaurant_name', 'table_num', 'is_active', 'created_at']
+        read_only_fields = ['id', 'created_at']
+
+
+class RestaurantMenuSerializer(serializers.ModelSerializer):
+    categories = MenuCategorySerializer(many=True, read_only=True)
     menu_items = serializers.SerializerMethodField()
 
-    def __init__(self, *args, **kwargs):
-        self.distance = kwargs.pop('distance', None)
-        self.category_filter = kwargs.pop('category_filter', None)
-        super().__init__(*args, **kwargs)
-
-    def get_restaurant(self, obj):
-        distance_str = f"{self.distance:.2f} km" if self.distance is not None else None
-        return {
-            'id': str(obj.id),
-            'name': obj.name,
-            'description': obj.description,
-            'address': obj.address,
-            'phone_number': obj.phone_number,
-            'logo': get_image_representation(obj.logo),
-            'header_image': get_image_representation(obj.header_image),
-            'distance': distance_str,
-        }
-
-    def get_categories(self, obj):
-        categories = obj.categories.filter(is_active=True).order_by('order')
-        return [
-            {
-                'id': cat.id,
-                'name': cat.name,
-                'image': get_image_representation(cat.image),
-                'order': cat.order,
-            }
-            for cat in categories
-        ]
+    class Meta:
+        model = Restaurant
+        fields = ['id', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'categories', 'menu_items']
 
     def get_menu_items(self, obj):
-        items = MenuItem.objects.filter(
-            categories__restaurant=obj,
-            is_available=True
-        ).distinct()
-        
-        if self.category_filter:
-            items = items.filter(categories__id=self.category_filter)
-        
-        return [
-            {
-                'id': item.id,
-                'name': item.name,
-                'description': item.description,
-                'price': str(item.price),
-                'image': get_image_representation(item.image),
-                'categories': [cat.id for cat in item.categories.all()],
-                'preparation_time': item.preparation_time,
-                'rating': str(item.rating) if item.rating else None,
-            }
-            for item in items
-        ]
+        items = MenuItem.objects.filter(categories__restaurant=obj, is_available=True).distinct()
+        return MenuItemSerializer(items, many=True).data
+
+    def to_representation(self, instance):
+        representation = super().to_representation(instance)
+        representation['logo'] = get_image_representation(instance.logo)
+        representation['header_image'] = get_image_representation(instance.header_image)
+        return representation
+
