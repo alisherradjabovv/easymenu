@@ -43,9 +43,19 @@ export default function Footer() {
               Qarshi shahar, Tabassum ko'chasi
             </li>
             <div className="links">
-              <PiTelegramLogoLight />
-              <FaInstagram />
-              <FiFacebook />
+              <a href="https://t.me/easymenu_uz" target="_blank" rel="noreferrer">
+                <PiTelegramLogoLight />
+              </a>
+              <a
+                href="https://instagram.com/easymenu_karshi"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <FaInstagram />
+              </a>
+              <a href="#" target="_blank" rel="noreferrer">
+                <FiFacebook />
+              </a>
             </div>
           </ul>
         </div>

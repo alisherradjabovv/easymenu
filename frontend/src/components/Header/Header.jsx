@@ -24,9 +24,8 @@ export default function Header() {
       const storedId = sessionStorage.getItem("id");
       const currentId = id || storedId;
 
-      const isUUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(currentId);
-
-      if ((dynamicRole === 'guest' || dynamicRole === 'admin') && currentId && isUUID) {
+      // Support both UUID and short_id (remove UUID-only restriction)
+      if ((dynamicRole === 'guest' || dynamicRole === 'admin') && currentId) {
         try {
           const data = await getRestaurant(currentId);
           setRestaurantData(data);

@@ -12,12 +12,22 @@ export default function Home() {
   const location = useLocation();
   const navigate = useNavigate();
   const { id, code } = useParams();
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(!!code); // Only loading if code needs resolution
   const [error, setError] = useState(null);
+  const [restaurantId, setRestaurantId] = useState(() => {
+    // Initialize with URL param or sessionStorage
+    const validParamId = id && id !== "null" ? id : null;
+    if (validParamId) {
+      sessionStorage.setItem("id", validParamId);
+      sessionStorage.removeItem("categoryId");
+      return validParamId;
+    }
+    return sessionStorage.getItem("id");
+  });
 
   useEffect(() => {
     const handleIdentify = async () => {
-      // 1. Agar code bo'lsa (Universal QR), unga tegishli restaurant_id ni olamiz
+      // Only needed for code (Universal QR) resolution
       if (code) {
         setLoading(true);
         try {
@@ -26,6 +36,7 @@ export default function Home() {
           if (data.table_num) {
             sessionStorage.setItem("table", data.table_num);
           }
+          setRestaurantId(data.id);
           setError(null);
         } catch (err) {
           console.error("QR Resolve failed:", err);
@@ -33,22 +44,11 @@ export default function Home() {
         } finally {
           setLoading(false);
         }
-        return;
-      }
-
-      // 2. Agar id bo'lsa (Direct UUID Link), uni saqlaymiz
-      const validParamId = id && id !== "null" ? id : null;
-      if (validParamId) {
-        const currentStoredId = sessionStorage.getItem("id");
-        if (currentStoredId !== validParamId) {
-          sessionStorage.setItem("id", validParamId);
-          sessionStorage.removeItem("categoryId");
-        }
       }
     };
 
     handleIdentify();
-  }, [id, code]);
+  }, [code]);
 
   if (loading) return <Loader />;
 
@@ -64,8 +64,7 @@ export default function Home() {
     );
   }
 
-  const currentId = sessionStorage.getItem("id");
-  if (!currentId || currentId === "null") {
+  if (!restaurantId || restaurantId === "null") {
     return <Landing />;
   }
 

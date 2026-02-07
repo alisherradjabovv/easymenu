@@ -14,20 +14,40 @@
   <link rel="apple-touch-icon" href="/logo192.png" />
   <link rel="icon" type="image/x-icon" href="/favicon.ico" />
 
-  <title>EasyMenu - QR Menyu va Onlayn Menyu Tizimi O'zbekistonda</title>
+  <title>EasyMenu - Uzbekistan's #1 QR Menu & Online Menu System</title>
 
-  <!-- High-Traffic SEO Keywords & Metadata -->
+  <!-- SEO Metadata -->
   <meta name="description"
-    content="EasyMenu - O'zbekistondagi eng yaxshi QR menyu va onlayn menyu platformasi. Restoran avtomatlashtirish va elektron menyu yaratish." />
+    content="EasyMenu - O'zbekistondagi restoranlar uchun eng yaxshi QR menyu tizimi. Toshkentda elektron menyu yaratish, stollarni avtomatlashtirish va mijozlarni jalb qilish. Электронное меню и QR меню в Ташкенте." />
   <meta name="keywords"
-    content="EasyMenu, QR menyu, Onlayn menyu, QR menu uzbekistan, restoran avtomatlashtirish, elektron menyu, smart menu, QR меню Ташкент" />
-  <link rel="canonical" href="https://menu.startpetrol.uz/" />
+    content="EasyMenu, QR menyu, Onlayn menyu, QR menu o'zbekiston, smart menu, raqamli menyu, restoran avtomatlashtirish, QR menyu Toshkent, электронное меню Узбекистан, QR меню Ташкент, Ganga, Zeytun, sava choyxona, dubay, charxpalak, mondo, elbro" />
+  <link rel="canonical" href="https://easymenu.uz/" />
 
-  <!-- Critical Performance Resource Hints -->
+  <!-- Language Localization -->
+  <link rel="alternate" hreflang="uz" href="https://easymenu.uz/" />
+  <link rel="alternate" hreflang="ru" href="https://easymenu.uz/" />
+  <link rel="alternate" hreflang="x-default" href="https://easymenu.uz/" />
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://easymenu.uz/" />
+  <meta property="og:title" content="EasyMenu - O'zbekistondagi #1 QR Menyu Tizimi" />
+  <meta property="og:description"
+    content="Restoraningiz uchun eng tezkor va chiroyli QR menyuni 5 daqiqada yarating." />
+  <meta property="og:image" content="https://easymenu.uz/assets/images/logo_new.jpg" />
+
+  <!-- Twitter -->
+  <meta property="twitter:card" content="summary_large_image" />
+  <meta property="twitter:url" content="https://easymenu.uz/" />
+  <meta property="twitter:title" content="EasyMenu - O'zbekistondagi #1 QR Menyu Tizimi" />
+  <meta property="twitter:description" content="Toshkentdagi restoranlar uchun zamonaviy raqamli yechim." />
+  <meta property="twitter:image" content="https://easymenu.uz/assets/images/logo_new.jpg" />
+
+  <!-- Performance Hints -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="preconnect" href="http://127.0.0.1:10012" crossorigin />
-  <link rel="dns-prefetch" href="http://127.0.0.1:10012" />
+  <link rel="preconnect" href="https://admin.easymenu.uz" crossorigin />
+  <link rel="dns-prefetch" href="https://admin.easymenu.uz" />
 
   <link rel="modulepreload" href="/src/main.jsx" />
   <link rel="modulepreload" href="/src/App.jsx" />
@@ -44,17 +64,49 @@
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "EasyMenu QR Tizimi",
-      "operatingSystem": "All",
-      "applicationCategory": "BusinessApplication",
-      "description": "EasyMenu - O'zbekistondagi eng tezkor va qulay QR menyu platformasi.",
-      "aggregateRating": {
-        "@type": "AggregateRating",
-        "ratingValue": "5",
-        "reviewCount": "300"
+      "@type": "LocalBusiness",
+      "name": "EasyMenu",
+      "image": "https://easymenu.uz/assets/images/logo_new.jpg",
+      "@id": "https://easymenu.uz",
+      "url": "https://easymenu.uz",
+      "telephone": "+998",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Tashkent City",
+        "addressLocality": "Tashkent",
+        "addressCountry": "UZ"
       },
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "UZS" }
+      "geo": {
+        "@type": "GeoCoordinates",
+        "latitude": 41.2995,
+        "longitude": 69.2401
+      },
+      "openingHoursSpecification": {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday"
+        ],
+        "opens": "00:00",
+        "closes": "23:59"
+      }
+    }
+  </script>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "url": "https://easymenu.uz/",
+      "potentialAction": {
+        "@type": "SearchAction",
+        "target": "https://easymenu.uz/search?q={search_term_string}",
+        "query-input": "required name=search_term_string"
+      }
     }
   </script>
 </head>

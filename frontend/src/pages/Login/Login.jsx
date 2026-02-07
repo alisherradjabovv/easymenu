@@ -8,7 +8,7 @@ import { useStore } from "../../store/index.store";
 import { adminLogin } from "../../services/queries";
 
 import "./Login.scss";
-import logo from "../../assets/images/logo.png";
+import logo from "../../assets/images/logo_new.jpg";
 
 export default function Login() {
   const { setUser } = useStore();
@@ -64,8 +64,11 @@ export default function Login() {
       </Link>
 
       <div className="login-box">
-        <img src={logo} alt="EasyMenu Logo" className="logo" />
+        <div className="logo-section">
+          <img src={logo} alt="EasyMenu Logo" className="logo" />
+        </div>
         <h1 className="title">EasyMenu</h1>
+        <p className="subtitle">Aqlli va raqamli menyu tizimi</p>
 
         <form onSubmit={handleSubmit(onSubmit)}>
           <CustomInput

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://menu.startpetrol.uz/sitemap.xml
+Sitemap: https://easymenu.uz/sitemap.xml

@@ -1,5 +1,9 @@
 from django.contrib import admin
 from django import forms
+from django.utils.html import format_html
+import qrcode
+import io
+import base64
 from .models import Profile, Restaurant, MenuCategory, MenuItem
 
 
@@ -15,16 +19,50 @@ class RestaurantAdmin(admin.ModelAdmin):
     list_filter = ('is_active', 'created_at', 'updated_at', 'owner__profile__role')
     search_fields = ('name', 'owner__username', 'address', 'phone_number', 'description')
     inlines = [MenuCategoryInline]
-    readonly_fields = ('created_at', 'updated_at')
     list_editable = ('is_active',)
 
     fieldsets = (
-        ('Umumiy ma\'lumotlar', {'fields': ('name', 'owner', 'description')}),
+        ('Umumiy ma\'lumotlar', {'fields': ('name', 'owner', 'description', 'qr_code_preview')}),
         ('Manzil va aloqa', {'fields': ('address', 'phone_number')}),
         ('Brend', {'fields': ('logo',)}),
         ('Joylashuv (GPS)', {'fields': ('latitude', 'longitude')}),
         ('Status va sana', {'fields': ('is_active', 'created_at', 'updated_at'), 'classes': ('collapse',)}),
     )
+    
+    readonly_fields = ('created_at', 'updated_at', 'qr_code_preview')
+
+    def qr_code_preview(self, obj):
+        if not obj.pk:
+            return "QR kod restoran saqlangandan keyin paydo bo'ladi."
+        
+        # URL generation logic: Use short_id if available, otherwise UUID (for legacy compatibility)
+        identifier = obj.short_id if obj.short_id else obj.pk
+        url = f"https://easymenu.uz/restaurants/{identifier}"
+        qr = qrcode.QRCode(
+            version=1,
+            error_correction=qrcode.constants.ERROR_CORRECT_L,
+            box_size=10,
+            border=4,
+        )
+        qr.add_data(url)
+        qr.make(fit=True)
+        
+        img = qr.make_image(fill_color="black", back_color="white")
+        
+        buffer = io.BytesIO()
+        img.save(buffer, format='PNG')
+        img_str = base64.b64encode(buffer.getvalue()).decode()
+        
+        return format_html(
+            '<div style="text-align: center;">'
+            f'<img src="data:image/png;base64,{img_str}" width="200" height="200" style="margin-bottom: 10px;" />'
+            f'<br><a href="{url}" target="_blank" style="font-size: 14px; font-weight: bold;">{url}</a>'
+            '<br><span style="color: #666; font-size: 12px;">Chop etish uchun shu QR kodni yuklab oling</span>'
+            '</div>'
+        )
+    qr_code_preview.short_description = "Restoran QR Kodi"
+    
+
 
     def get_queryset(self, request):
         qs = super().get_queryset(request)

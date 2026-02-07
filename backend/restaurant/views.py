@@ -30,8 +30,17 @@ class RestaurantListView(APIView):
 
 class RestaurantDetailView(APIView):
     permission_classes = [IsReadOnly | IsRestaurantAdmin | IsSuperAdmin]
+    
+    def get_object(self, identifier):
+        import uuid
+        try:
+            uuid_obj = uuid.UUID(identifier)
+            return get_object_or_404(Restaurant, pk=uuid_obj)
+        except ValueError:
+            return get_object_or_404(Restaurant, short_id=identifier)
+
     def get(self, request, pk):
-        restaurant = get_object_or_404(Restaurant, pk=pk)
+        restaurant = self.get_object(pk)
         serializer = RestaurantSerializer(restaurant)
         return Response(serializer.data)
 

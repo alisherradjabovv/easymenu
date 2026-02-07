@@ -162,20 +162,31 @@ class MenuCategorySerializer(serializers.ModelSerializer):
         representation['image'] = get_image_representation(instance.image)
         return representation
 
-class RestaurantSerializer(serializers.ModelSerializer):  # Yangi: Restaurant uchun bitta serializer
+class RestaurantSerializer(serializers.ModelSerializer):
     owner = ProfileSerializer(read_only=True, source='owner.profile')
     logo = serializers.ImageField(required=False, allow_null=True)
     header_image = serializers.ImageField(required=False, allow_null=True)
+    owner_username = serializers.CharField(write_only=True, required=False)
+    password = serializers.CharField(write_only=True, required=False)
 
     class Meta:
         model = Restaurant
-        fields = ['id', 'owner', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'is_active', 'is_public', 'tables_count', 'created_at', 'updated_at']
-        read_only_fields = ['id', 'owner', 'created_at', 'updated_at']
-
-    def create(self, validated_data):
-        return super().create(validated_data)
+        fields = ['id', 'short_id', 'owner', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'is_active', 'is_public', 'tables_count', 'owner_username', 'password', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'short_id', 'owner', 'created_at', 'updated_at']
 
     def update(self, instance, validated_data):
+        owner_username = validated_data.pop('owner_username', None)
+        password = validated_data.pop('password', None)
+        
+        # Update User data if provided
+        if owner_username or password:
+            user = instance.owner
+            if owner_username:
+                user.username = owner_username
+            if password:
+                user.set_password(password)
+            user.save()
+
         return super().update(instance, validated_data)
 
     def to_representation(self, instance):

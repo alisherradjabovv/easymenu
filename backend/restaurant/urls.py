@@ -15,9 +15,9 @@ urlpatterns = [
     #Restaurant Urls
     path('restaurants/', RestaurantListView.as_view(), name='restaurant-list'),
     path('restaurants/create/', CreateRestaurantView.as_view(), name='restaurant-create'),
-    path('restaurants/<uuid:pk>/', RestaurantDetailView.as_view(), name='restaurant-detail'), 
-    path('restaurants/<uuid:pk>/update/', RestaurantUpdateView.as_view(), name='restaurant-update'),
-    path('restaurants/<uuid:pk>/delete/', RestaurantDestroyView.as_view(), name='restaurant-delete'),
+    path('restaurants/<str:pk>/', RestaurantDetailView.as_view(), name='restaurant-detail'), 
+    path('restaurants/<str:pk>/update/', RestaurantUpdateView.as_view(), name='restaurant-update'),
+    path('restaurants/<str:pk>/delete/', RestaurantDestroyView.as_view(), name='restaurant-delete'),
 
     # Category Urls
     path('restaurants/<uuid:restaurant_pk>/categories/', MenuCategoryListView.as_view(), name='category-list'),

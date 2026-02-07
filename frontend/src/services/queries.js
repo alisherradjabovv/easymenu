@@ -200,8 +200,23 @@ export const updateRestaurant = async (id, data) => {
   const endpoint = `${API_URL}/restaurants/${id}/update/`;
 
   const formData = new FormData();
-  if (data.name || data.newName) formData.append("name", data.name || data.newName);
-  if (data.password) formData.append("password", data.password);
+
+  // Restoran nomi (newName yoki name)
+  const restaurantName = data.newName || data.name;
+  if (restaurantName) {
+    formData.append("name", restaurantName);
+  }
+
+  // Owner username (username maydonidan)
+  const ownerUsername = data.username || data.owner_username;
+  if (ownerUsername) {
+    formData.append("owner_username", ownerUsername);
+  }
+
+  // Parol
+  if (data.password) {
+    formData.append("password", data.password);
+  }
 
   const logoFile = getFile(data.logo);
   const headerFile = getFile(data.header_image);
@@ -210,6 +225,16 @@ export const updateRestaurant = async (id, data) => {
   if (headerFile) formData.append("header_image", headerFile);
 
   if (data.tables_count) formData.append("tables_count", data.tables_count);
+
+  // Debug: log what we're sending
+  console.log("Updating restaurant with data:", {
+    name: restaurantName,
+    owner_username: ownerUsername,
+    password: data.password ? "[SET]" : "[NOT SET]",
+    logo: logoFile ? "[FILE]" : "[NO FILE]",
+    header_image: headerFile ? "[FILE]" : "[NO FILE]",
+    tables_count: data.tables_count
+  });
 
   const res = await axios.put(endpoint, formData, {
     headers: {

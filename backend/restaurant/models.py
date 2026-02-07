@@ -4,6 +4,8 @@ from django.core.files.base import ContentFile
 from PIL import Image
 import io
 import os
+import random
+import string
 
 import uuid
 
@@ -24,6 +26,7 @@ class Restaurant(models.Model):
     is_active = models.BooleanField(default=True, db_index=True)
     is_public = models.BooleanField(default=True, db_index=True, help_text="Restoranni ommaviy ro'yxatda ko'rsatish")
     tables_count = models.PositiveIntegerField(default=0, help_text="Restoran stollari soni (QR kod uchun)")
+    short_id = models.CharField(max_length=10, unique=True, null=True, blank=True, help_text="Qisqa URL uchun identifikator")
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
 
@@ -31,13 +34,24 @@ class Restaurant(models.Model):
         return self.name
 
     def save(self, *args, **kwargs):
-        # Compress Logo
+        is_new = not Restaurant.objects.filter(pk=self.pk).exists()
+        if is_new and not self.short_id:
+            self.short_id = self.generate_short_id()
+
         if self.logo:
             self.logo = self.compress_image(self.logo)
-        # Compress Header Image
+        
         if self.header_image:
             self.header_image = self.compress_image(self.header_image)
         super().save(*args, **kwargs)
+
+    def generate_short_id(self):
+        length = 6
+        chars = string.ascii_lowercase + string.digits
+        while True:
+            short_id = ''.join(random.choice(chars) for _ in range(length))
+            if not Restaurant.objects.filter(short_id=short_id).exists():
+                return short_id
 
     def compress_image(self, image_field):
         if not image_field:
@@ -48,7 +62,6 @@ class Restaurant(models.Model):
             if img.mode != 'RGB':
                 img = img.convert('RGB')
             
-            # Max dimensions
             max_size = (1200, 1200)
             img.thumbnail(max_size, Image.LANCZOS)
             
@@ -57,7 +70,7 @@ class Restaurant(models.Model):
             output.seek(0)
             
             name = os.path.basename(image_field.name)
-            # Ensure it has .jpg extension
+           
             name = os.path.splitext(name)[0] + ".jpg"
             
             return ContentFile(output.read(), name=name)
@@ -85,9 +98,6 @@ class MenuCategory(models.Model):
 
     def save(self, *args, **kwargs):
         if self.image:
-            # We need to access the temporary file or existing one
-            # To avoid recursive save issues or Pillow errors, we check if it's already a ContentFile or if it's new
-            # For simplicity in this context, we always try to compress if it's present
             self.image = self.compress_image(self.image)
         super().save(*args, **kwargs)
 
