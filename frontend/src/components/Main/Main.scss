@@ -2,7 +2,11 @@
   width: 100%;
   max-width: 1110px;
   margin: 40px auto;
-  padding: 16px;
+  padding: 10px 15px;
+
+  &.hidden {
+    display: none;
+  }
 
   h2 {
     font-weight: 700;

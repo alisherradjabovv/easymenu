@@ -4,7 +4,7 @@ from django.utils.html import format_html
 import qrcode
 import io
 import base64
-from .models import Profile, Restaurant, MenuCategory, MenuItem
+from .models import Profile, Restaurant, MenuCategory, MenuItem, Review, TableQR
 
 
 class MenuCategoryInline(admin.TabularInline):
@@ -107,6 +107,15 @@ class MenuCategoryAdmin(admin.ModelAdmin):
         super().save_model(request, obj, form, change)
 
 
+class ReviewInline(admin.TabularInline):
+    model = Review
+    extra = 0
+    readonly_fields = ('user_name', 'rating', 'comment', 'created_at')
+    can_delete = True
+    show_change_link = True
+
+
+
 @admin.register(MenuItem)
 class MenuItemAdmin(admin.ModelAdmin):
     list_display = ('name', 'description', 'price', 'image', 'get_categories', 'is_available', 'preparation_time', 'created_at', 'updated_at')
@@ -114,14 +123,24 @@ class MenuItemAdmin(admin.ModelAdmin):
     search_fields = ('name', 'description', 'categories__name')
     list_editable = ('is_available', 'preparation_time')
     filter_horizontal = ('categories',)
-    readonly_fields = ('created_at', 'updated_at')
+    inlines = [ReviewInline]
+    readonly_fields = ('created_at', 'updated_at', 'get_average_rating')
+
 
     fieldsets = (
-        ('Ovqat ma\'lumotlari', {'fields': ('name', 'description', 'price')}),
+        ('Ovqat ma\'lumotlari', {'fields': ('name', 'description', 'price', 'get_average_rating')}) ,
         ('Kategoriyalar', {'fields': ('categories',)}),
         ('Rasm va vaqt', {'fields': ('image', 'preparation_time')}),
         ('Status va sana', {'fields': ('is_available', 'created_at', 'updated_at'), 'classes': ('collapse',)}),
     )
+
+    def get_average_rating(self, obj):
+        reviews = obj.reviews.all()
+        if not reviews:
+            return obj.rating if obj.rating else 0
+        return round(sum(review.rating for review in reviews) / len(reviews), 1)
+    get_average_rating.short_description = 'O\'rtacha reyting'
+
 
     def get_categories(self, obj):
         """Kategoriyalarni ko'rsatish uchun"""
@@ -155,3 +174,11 @@ class ProfileAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         """Profile o'chirishni cheklash"""
         return False
+
+
+@admin.register(Review)
+class ReviewAdmin(admin.ModelAdmin):
+    list_display = ('user_name', 'menu_item', 'rating', 'created_at')
+    list_filter = ('rating', 'created_at', 'menu_item__categories__restaurant')
+    search_fields = ('user_name', 'comment', 'menu_item__name')
+    readonly_fields = ('created_at',)

@@ -2,7 +2,7 @@ from rest_framework import serializers
 from django.contrib.auth import authenticate, get_user_model
 from django.core.files.base import ContentFile
 from rest_framework_simplejwt.tokens import RefreshToken
-from .models import Restaurant, MenuCategory, MenuItem, Profile, TableQR
+from .models import Restaurant, MenuCategory, MenuItem, Profile, TableQR, Review
 from drf_extra_fields.fields import Base64ImageField
 import base64
 import mimetypes
@@ -10,14 +10,6 @@ import uuid
 import filetype
 
 User = get_user_model()
-ALLOWED_IMAGE_MIME_TYPES = {"image/jpeg", "image/png", "image/webp"}
-MAX_IMAGE_BYTES = 5 * 1024 * 1024
-
-def _guess_mime_from_filename(file_name):
-    detected_type, _ = mimetypes.guess_type(file_name or "")
-    return detected_type or "image/jpeg"
-
-
 
 def get_image_representation(instance_image):
     if not instance_image:
@@ -26,7 +18,6 @@ def get_image_representation(instance_image):
         return instance_image.url
     except Exception:
         return None
-
 
 class UserSerializer(serializers.ModelSerializer):
     role = serializers.SerializerMethodField()
@@ -51,10 +42,8 @@ class LoginSerializer(serializers.Serializer):
         if not username or not password:
             raise serializers.ValidationError("Iltimos, login va parolni kiriting.")
         
-        # Username'ni kiritilganicha qoldiramiz (Django o'zi tekshiradi)
         user = authenticate(username=username, password=password)
         if not user:
-            # Agar kiritilgan username bilan o'xshama sa, kichik harflar bilan ham urinib ko'ramiz
             user = authenticate(username=username.lower(), password=password)
             
         if not user:
@@ -91,42 +80,34 @@ class ProfileSerializer(serializers.ModelSerializer):
         fields = ['user', 'username', 'role']
         read_only_fields = ['user', 'username', 'role']
 
+class ReviewSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Review
+        fields = ['id', 'menu_item', 'user_name', 'rating', 'comment', 'created_at']
+        read_only_fields = ['id', 'created_at', 'menu_item']
+
 class MenuItemSerializer(serializers.ModelSerializer):
     image = serializers.ImageField(required=False, allow_null=True)
     categories = serializers.PrimaryKeyRelatedField(many=True, queryset=MenuCategory.objects.all(), required=False)
+    reviews = ReviewSerializer(many=True, read_only=True)
+    average_rating = serializers.SerializerMethodField()
 
     class Meta:
         model = MenuItem
-        fields = ['id', 'name', 'description', 'price', 'image', 'categories', 'is_available', 'preparation_time', 'rating', 'created_at', 'updated_at']
-        read_only_fields = ['id', 'created_at', 'updated_at']
+        fields = ['id', 'name', 'description', 'price', 'image', 'categories', 'is_available', 'preparation_time', 'rating', 'average_rating', 'reviews', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'created_at', 'updated_at', 'average_rating']
         extra_kwargs = {'name': {'required': True}}
 
-    def validate_categories(self, value):
-        request = self.context.get('request')
-        if request and request.user.is_authenticated and request.user.profile.role == 'RESTAURANTADMIN':
-            for category in value:
-                if category.restaurant.owner != request.user:
-                    raise serializers.ValidationError("Kategoriya sizning restoraningizga tegishli emas.")
-        return value
-
-    def create(self, validated_data):
-        categories = validated_data.pop('categories', [])
-        item = super().create(validated_data)
-        if categories:
-            item.categories.set(categories)
-        return item
-
-    def update(self, instance, validated_data):
-        categories = validated_data.pop('categories', None)
-        instance = super().update(instance, validated_data)
-        if categories is not None:
-            instance.categories.set(categories)
-        return instance
+    def get_average_rating(self, obj):
+        reviews = obj.reviews.all()
+        if not reviews:
+            return float(obj.rating) if obj.rating else 0.0
+        return round(sum(review.rating for review in reviews) / len(reviews), 1)
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)
         representation['image'] = get_image_representation(instance.image)
-        representation['categories'] = [cat.id for cat in instance.categories.all()]  # Barcha kategoriyalarni qaytarish
+        representation['categories'] = [cat.id for cat in instance.categories.all()]
         return representation
 
 class MenuCategorySerializer(serializers.ModelSerializer):
@@ -137,25 +118,6 @@ class MenuCategorySerializer(serializers.ModelSerializer):
         model = MenuCategory
         fields = ['id', 'name', 'restaurant', 'image', 'order', 'is_active', 'items']
         read_only_fields = ['id', 'restaurant']
-        extra_kwargs = {'name': {'required': True}}
-
-    def validate(self, data):
-        request = self.context.get('request')
-        restaurant = data.get('restaurant')
-        if self.instance:
-            restaurant = self.instance.restaurant
-        name = data.get('name')
-        if MenuCategory.objects.filter(restaurant=restaurant, name=name).exclude(pk=self.instance.pk if self.instance else None).exists():
-            raise serializers.ValidationError({"name": "Bu nomdagi kategoriya allaqachon mavjud."})
-        return data
-
-    def create(self, validated_data):
-        # Base64ImageField allaqachon rasmni decode qiladi
-        return super().create(validated_data)
-
-    def update(self, instance, validated_data):
-        # Base64ImageField allaqachon rasmni decode qiladi
-        return super().update(instance, validated_data)
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)
@@ -171,23 +133,24 @@ class RestaurantSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Restaurant
-        fields = ['id', 'short_id', 'owner', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'is_active', 'is_public', 'tables_count', 'owner_username', 'password', 'created_at', 'updated_at']
-        read_only_fields = ['id', 'short_id', 'owner', 'created_at', 'updated_at']
+        fields = ['id', 'short_id', 'owner', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'is_active', 'is_public', 'menu_views', 'tables_count', 'owner_username', 'password', 'created_at', 'updated_at']
+        read_only_fields = ['id', 'short_id', 'owner', 'menu_views', 'created_at', 'updated_at']
 
     def update(self, instance, validated_data):
-        owner_username = validated_data.pop('owner_username', None)
         password = validated_data.pop('password', None)
-        
-        # Update User data if provided
-        if owner_username or password:
-            user = instance.owner
-            if owner_username:
-                user.username = owner_username
-            if password:
-                user.set_password(password)
+        new_username = validated_data.pop('owner_username', None)
+        instance = super().update(instance, validated_data)
+        user = instance.owner
+        changed = False
+        if new_username and new_username != user.username:
+            user.username = new_username.lower()
+            changed = True
+        if password:
+            user.set_password(password)
+            changed = True
+        if changed:
             user.save()
-
-        return super().update(instance, validated_data)
+        return instance
 
     def to_representation(self, instance):
         representation = super().to_representation(instance)
@@ -198,38 +161,21 @@ class RestaurantSerializer(serializers.ModelSerializer):
 class CreateRestaurantSerializer(serializers.ModelSerializer):
     owner_username = serializers.CharField(write_only=True, required=True)
     password = serializers.CharField(write_only=True, required=True)
-    logo = serializers.ImageField(write_only=True, required=False, allow_null=True)
-    header_image = serializers.ImageField(write_only=True, required=False, allow_null=True)
 
     class Meta:
         model = Restaurant
         fields = ['id', 'name', 'description', 'address', 'phone_number', 'logo', 'header_image', 'owner_username', 'password', 'is_public']
         read_only_fields = ['id']
 
-    def validate(self, attrs):
-        username = attrs.get("owner_username")
-        if User.objects.filter(username=username).exists():
-            raise serializers.ValidationError({"owner_username": "Bu username allaqachon mavjud."})
-        return attrs
-
     def create(self, validated_data):
         from django.db import transaction
         with transaction.atomic():
             username = validated_data.pop('owner_username')
             password = validated_data.pop('password')
-            
-            # Create user and profile
             new_admin = User.objects.create_user(username=username, password=password)
             Profile.objects.create(user=new_admin, role='RESTAURANTADMIN')
-            
-            # Ensure id is generated explicitly for UUID primary key
             validated_data['id'] = uuid.uuid4()
-            
-            return Restaurant.objects.create(
-                owner=new_admin,
-                **validated_data
-            )
-
+            return Restaurant.objects.create(owner=new_admin, **validated_data)
 
 class TableQRSerializer(serializers.ModelSerializer):
     restaurant_name = serializers.CharField(source='restaurant.name', read_only=True)
@@ -238,7 +184,6 @@ class TableQRSerializer(serializers.ModelSerializer):
         model = TableQR
         fields = ['id', 'code', 'restaurant', 'restaurant_name', 'table_num', 'is_active', 'created_at']
         read_only_fields = ['id', 'created_at']
-
 
 class RestaurantMenuSerializer(serializers.ModelSerializer):
     categories = MenuCategorySerializer(many=True, read_only=True)
@@ -257,4 +202,3 @@ class RestaurantMenuSerializer(serializers.ModelSerializer):
         representation['logo'] = get_image_representation(instance.logo)
         representation['header_image'] = get_image_representation(instance.header_image)
         return representation
-

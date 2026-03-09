@@ -158,12 +158,7 @@ export default function CategoryPage({ products }) {
             {items.map((p) => (
               <ProductCard
                 key={p.id}
-                title={p.name}
-                description={p.description}
-                price={p.price}
-                time={p.preparation_time}
-                rating={p.rating}
-                image={p.image}
+                item={p}
                 isAdmin={true}
                 setShowModal={(data) => {
                   if (data === true) {

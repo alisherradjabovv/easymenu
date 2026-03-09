@@ -4,11 +4,13 @@ from rest_framework.response import Response
 from rest_framework import status, permissions
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.exceptions import PermissionDenied
-from .models import Restaurant, MenuCategory, MenuItem, TableQR
+from django.db.models import F
+from .models import Restaurant, MenuCategory, MenuItem, TableQR, Review
 from .permissions import IsRestaurantAdmin, IsSuperAdmin, IsReadOnly, IsRestaurantAdminOrSuperAdmin
 from .serializers import (
     LoginSerializer, TokenSerializer, MenuItemSerializer, MenuCategorySerializer,
-    RestaurantSerializer, CreateRestaurantSerializer, TableQRSerializer, RestaurantMenuSerializer
+    RestaurantSerializer, CreateRestaurantSerializer, TableQRSerializer, 
+    RestaurantMenuSerializer, ReviewSerializer
 )
 
 @api_view(['POST'])
@@ -43,6 +45,16 @@ class RestaurantDetailView(APIView):
         restaurant = self.get_object(pk)
         serializer = RestaurantSerializer(restaurant)
         return Response(serializer.data)
+
+class RestaurantViewCounterView(APIView):
+    permission_classes = [permissions.AllowAny]
+    authentication_classes = []
+
+    def post(self, request, pk, *args, **kwargs):
+        restaurant = get_object_or_404(Restaurant, pk=pk)
+        restaurant.menu_views = F('menu_views') + 1
+        restaurant.save(update_fields=['menu_views'])
+        return Response({"status": "success"}, status=status.HTTP_200_OK)
 
 class CreateRestaurantView(APIView):
     permission_classes = [IsSuperAdmin]
@@ -169,6 +181,23 @@ class AllRestaurantItemsView(APIView):
         items = MenuItem.objects.filter(categories__restaurant_id=restaurant_pk).distinct()
         serializer = MenuItemSerializer(items, many=True)
         return Response(serializer.data)
+
+# === REVIEWS ===
+class ReviewListCreateView(APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request, item_pk):
+        reviews = Review.objects.filter(menu_item_id=item_pk)
+        serializer = ReviewSerializer(reviews, many=True)
+        return Response(serializer.data)
+
+    def post(self, request, item_pk):
+        item = get_object_or_404(MenuItem, pk=item_pk)
+        serializer = ReviewSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save(menu_item=item)
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 # === DYNAMIC QR & RESOLVE ===
 class TableQRListView(APIView):

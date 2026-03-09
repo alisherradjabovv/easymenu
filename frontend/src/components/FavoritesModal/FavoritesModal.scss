@@ -1,0 +1,155 @@
+.favorites-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 9998;
+    /* BottomNavbar (1000) dan baland, lekin ProductDetailModal (9999) dan pastroq bo'lishi mumkin */
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    /* Pastdan chiqishi uchun (iOS style) yoki center */
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.3s ease;
+
+    @media (min-width: 768px) {
+        align-items: center;
+        /* Kattaroq ekranlada o'rtada chiqsin */
+    }
+
+    .favorites-modal-content {
+        background: #fff;
+        width: 100%;
+        max-width: 800px;
+        /* Tablet/Desktop uchun */
+        height: 85vh;
+        /* Ekranning katta qismini qoplaydi */
+        border-radius: 20px 20px 0 0;
+        padding: 20px;
+        display: flex;
+        flex-direction: column;
+        animation: slideUp 0.3s ease;
+        padding-bottom: 80px;
+        /* BottomNavbar yopib qoymasligi uchun */
+
+        @media (min-width: 768px) {
+            height: 80vh;
+            border-radius: 12px;
+            padding-bottom: 20px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+
+            h2 {
+                font-size: 20px;
+                font-weight: 700;
+                color: #333;
+                margin: 0;
+            }
+
+            .close-btn {
+                background: #f3f4f6;
+                border: none;
+                border-radius: 50%;
+                width: 36px;
+                height: 36px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                color: #555;
+                transition: 0.2s;
+
+                &:hover {
+                    background: #e5e7eb;
+                }
+            }
+        }
+
+        .modal-body {
+            flex: 1;
+            overflow-y: auto;
+
+            /* Skrollbar chizmasi */
+            &::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            &::-webkit-scrollbar-thumb {
+                background-color: #cbd5e1;
+                border-radius: 10px;
+            }
+
+            .empty-state {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                height: 100%;
+                color: #6b7280;
+                text-align: center;
+
+                .empty-icon {
+                    width: 80px;
+                    height: 80px;
+                    border-radius: 50%;
+                    background: #f3f4f6;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 28px;
+                    margin-bottom: 15px;
+                }
+
+                h3 {
+                    font-size: 18px;
+                    font-weight: 600;
+                    color: #111827;
+                    margin-bottom: 5px;
+                }
+
+                p {
+                    font-size: 14px;
+                }
+            }
+
+            .favorites-list {
+                display: grid;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+
+                @media screen and (max-width: 500px) {
+                    grid-template-columns: 1fr;
+                }
+            }
+        }
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}

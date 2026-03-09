@@ -1,33 +1,46 @@
+import { useEffect, useState, useRef } from "react";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { resolveQR, incrementRestaurantView } from "../../services/queries";
+import { useStore } from "../../store/index.store";
 import Category from "../../components/Category/Category";
 import Main from "../../components/Main/Main";
 import Footer from "../../components/Footer/Footer";
 import Header from "../../components/Header/Header";
 import Landing from "../../components/Landing/Landing";
 import Loader from "../../components/Loader/Loader";
-import { useEffect, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
-import { resolveQR } from "../../services/queries";
 
 export default function Home() {
   const location = useLocation();
   const navigate = useNavigate();
   const { id, code } = useParams();
-  const [loading, setLoading] = useState(!!code); // Only loading if code needs resolution
+  const setSearchQuery = useStore((state) => state.setSearchQuery);
+  const [loading, setLoading] = useState(!!code);
   const [error, setError] = useState(null);
-  const [restaurantId, setRestaurantId] = useState(() => {
-    // Initialize with URL param or sessionStorage
+  const [restaurantId, setRestaurantId] = useState(sessionStorage.getItem("id") || null);
+  const hasCountedView = useRef(false);
+
+  // Sync id param to sessionStorage and state
+  useEffect(() => {
     const validParamId = id && id !== "null" ? id : null;
     if (validParamId) {
-      sessionStorage.setItem("id", validParamId);
-      sessionStorage.removeItem("categoryId");
-      return validParamId;
-    }
-    return sessionStorage.getItem("id");
-  });
+      const currentStoredId = sessionStorage.getItem("id");
+      const sp = new URLSearchParams(location.search);
+      const categoryInUrl = sp.get("category");
 
+      if (currentStoredId !== validParamId) {
+        sessionStorage.setItem("id", validParamId);
+        sessionStorage.removeItem("categoryId");
+        setSearchQuery("");
+        setRestaurantId(validParamId);
+      } else if (!categoryInUrl) {
+        sessionStorage.removeItem("categoryId");
+      }
+    }
+  }, [id, location.search, setSearchQuery]);
+
+  // QR Code Resolution (Universal QR)
   useEffect(() => {
     const handleIdentify = async () => {
-      // Only needed for code (Universal QR) resolution
       if (code) {
         setLoading(true);
         try {
@@ -49,6 +62,21 @@ export default function Home() {
 
     handleIdentify();
   }, [code]);
+
+  // View Counter Logic
+  useEffect(() => {
+    if (restaurantId && restaurantId !== "null" && !hasCountedView.current) {
+      const storageKey = `viewed_${restaurantId}`;
+      const hasViewedBefore = localStorage.getItem(storageKey);
+
+      if (!hasViewedBefore) {
+        incrementRestaurantView(restaurantId);
+        localStorage.setItem(storageKey, "true");
+      }
+
+      hasCountedView.current = true;
+    }
+  }, [restaurantId]);
 
   if (loading) return <Loader />;
 

@@ -7,11 +7,13 @@ import Footer from "../../components/Footer/Footer";
 import ProductModal from "../../components/ProductModal/ProductModal";
 import DeleteCardModal from "../../components/DeleteCardModal/DeleteCardModal";
 import { CategoryAdd, CategoryEdit } from "../../constans/categories";
-import { getCategories, createCategory, deleteCategory, updateCategory } from "../../services/queries";
+import { getCategories, createCategory, deleteCategory, updateCategory, getRestaurant } from "../../services/queries";
+import { FaRegEye } from "react-icons/fa";
 import "./Admin.scss";
 
 export default function Admin({ setProducts }) {
   const [categories, setCategories] = useState([]);
+  const [restaurant, setRestaurant] = useState(null);
   const [showAddCategory, setShowCategory] = useState(false);
   const [editModal, setEditModal] = useState(false);
   const [deleteModal, setDeleteModal] = useState(false);
@@ -61,7 +63,20 @@ export default function Admin({ setProducts }) {
         );
       }
     };
+
+    const fetchRestaurantInfo = async () => {
+      try {
+        if (restaurantId) {
+          const resData = await getRestaurant(restaurantId);
+          setRestaurant(resData);
+        }
+      } catch (error) {
+        console.error("Restoran ma'lumotlarini olishda xato:", error);
+      }
+    };
+
     fetchCategories();
+    fetchRestaurantInfo();
   }, [restaurantId]);
 
   return (
@@ -105,8 +120,15 @@ export default function Admin({ setProducts }) {
           />
         )}
 
-        <div className="head">
-          <h2>Categories</h2>
+        <div className="head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div>
+            <h2>Categories</h2>
+            {restaurant && (
+              <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: '#6b7280', fontSize: '14px', marginTop: '5px' }}>
+                <FaRegEye /> Restoran menyusi {restaurant.menu_views || 0} marta ko'rilgan
+              </div>
+            )}
+          </div>
           <button className="plus" onClick={() => setShowCategory(true)}>
             + Qo‘shish
           </button>

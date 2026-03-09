@@ -59,6 +59,9 @@ export default function SuperAdmin() {
     setLoading(true);
     try {
       if (!selectedRestaurant?.id) return;
+      if (data.username) {
+        data.owner_username = data.username;
+      }
       await updateRestaurant(selectedRestaurant.id, data);
       setEditModal(false);
       const updated = await getRestaurants();

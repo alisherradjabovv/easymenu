@@ -25,6 +25,7 @@ class Restaurant(models.Model):
     header_image = models.ImageField(upload_to='restaurants/headers/', blank=True, null=True)
     is_active = models.BooleanField(default=True, db_index=True)
     is_public = models.BooleanField(default=True, db_index=True, help_text="Restoranni ommaviy ro'yxatda ko'rsatish")
+    menu_views = models.PositiveIntegerField(default=0, db_index=True, help_text="Menyuni ko'rishlar soni")
     tables_count = models.PositiveIntegerField(default=0, help_text="Restoran stollari soni (QR kod uchun)")
     short_id = models.CharField(max_length=10, unique=True, null=True, blank=True, help_text="Qisqa URL uchun identifikator")
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
@@ -180,6 +181,24 @@ class MenuItem(models.Model):
         except Exception as e:
             print(f"Item image compression failed: {e}")
             return image_field
+
+
+class Review(models.Model):
+    menu_item = models.ForeignKey(
+        MenuItem,
+        on_delete=models.CASCADE,
+        related_name='reviews'
+    )
+    user_name = models.CharField(max_length=100)
+    rating = models.IntegerField(choices=[(i, i) for i in range(1, 6)], help_text="Baholash (1 dan 5 gacha)")
+    comment = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"Review for {self.menu_item.name} by {self.user_name} - {self.rating}/5"
 
 class Profile(models.Model):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)

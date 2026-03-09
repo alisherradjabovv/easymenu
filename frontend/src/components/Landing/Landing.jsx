@@ -55,7 +55,7 @@ export default function Landing() {
                     src={heroImg}
                     alt="EasyMenu - QR menyu va onlayn menyu O'zbekiston"
                     className="hero-bg-img"
-                    fetchpriority="high"
+                    fetchPriority="high"
                     decoding="async"
                     width="1920"
                     height="1080"

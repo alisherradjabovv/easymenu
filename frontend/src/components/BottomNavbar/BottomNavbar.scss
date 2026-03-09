@@ -1,0 +1,117 @@
+.bottom-navbar {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    max-width: 400px;
+    height: 64px;
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 0 16px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+    .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        color: #6b7280;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        height: 100%;
+        width: 60px;
+        position: relative;
+
+        svg {
+            transition: transform 0.2s ease;
+        }
+
+        &.active {
+            color: #111827;
+
+            svg {
+                transform: translateY(-4px);
+                color: #111827;
+            }
+
+            &::after {
+                content: '';
+                position: absolute;
+                bottom: 12px;
+                width: 4px;
+                height: 4px;
+                background: #111827;
+                border-radius: 50%;
+            }
+        }
+
+        &:hover:not(.active) {
+            color: #374151;
+
+            svg {
+                transform: scale(1.1);
+            }
+        }
+    }
+
+    .search-container {
+        display: flex;
+        align-items: center;
+        background: #f3f4f6;
+        border-radius: 20px;
+        padding: 0 12px;
+        height: 40px;
+        width: 40px;
+        overflow: hidden;
+        transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+        input {
+            border: none;
+            background: transparent;
+            outline: none;
+            width: 0;
+            padding: 0;
+            font-size: 14px;
+            color: #111827;
+            transition: width 0.3s ease, padding 0.3s ease;
+        }
+
+        &.expanded {
+            width: 180px;
+
+            input {
+                width: 130px;
+                padding-left: 8px;
+            }
+        }
+    }
+
+    &.hidden {
+        transform: translate(-50%, 100px);
+        opacity: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .bottom-navbar {
+        bottom: 16px;
+        width: 92%;
+
+        .search-container.expanded {
+            width: 140px;
+
+            input {
+                width: 100px;
+            }
+        }
+    }
+}

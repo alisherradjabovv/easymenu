@@ -1,6 +1,6 @@
 import aroma from "../../assets/images/aroma.jpg";
 import { useNavigate } from "react-router-dom";
-import { FaRegEdit } from "react-icons/fa";
+import { FaRegEdit, FaRegEye } from "react-icons/fa";
 import { RiDeleteBin6Line } from "react-icons/ri";
 
 import { getImageUrl } from "../../services/queries";
@@ -35,6 +35,9 @@ export default function RestaurantsCard({
       </div>
       <div className="title">{data?.name}</div>
       {data?.address && <div className="subtitle">{data.address}</div>}
+      <div className="views" style={{ display: "flex", alignItems: "center", gap: "5px", color: "#6b7280", fontSize: "14px", marginTop: "8px", fontWeight: "500" }}>
+        <FaRegEye /> {data?.menu_views || 0} marta ko'rilgan
+      </div>
     </div>
   );
 }

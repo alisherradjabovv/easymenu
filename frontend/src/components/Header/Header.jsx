@@ -1,6 +1,6 @@
 import { Link, useNavigate, useLocation, useParams } from "react-router-dom";
 import { CiUser } from "react-icons/ci";
-import { FaArrowLeft } from "react-icons/fa6";
+import { FaArrowLeft, FaHeart, FaRegHeart } from "react-icons/fa6";
 import { useStore } from "../../store/index.store";
 import bgGuest from "../../assets/images/premium-food.png";
 import bgAdmin from "../../assets/images/admin-bg.png";
@@ -11,7 +11,7 @@ import { useEffect, useState } from "react";
 import { getRestaurant, getImageUrl } from "../../services/queries";
 
 export default function Header() {
-  const { logout, role } = useStore();
+  const { logout, role, activeView, setActiveView } = useStore();
   const navigate = useNavigate();
   const location = useLocation();
   const { id } = useParams();
@@ -68,7 +68,7 @@ export default function Header() {
           src={headerBg}
           alt={restaurantData?.name || "Restoran sahifasi muqovasi"}
           className="head-img"
-          fetchpriority="high"
+          fetchPriority="high"
           decoding="async"
           width="1920"
           height="400"
@@ -78,13 +78,45 @@ export default function Header() {
 
       {/* Auth buttons (Login only, usually top-right) */}
       <div className="auth-buttons">
-        {dynamicRole === "guest" && (
+        {role && role !== "guest" ? (
+          <>
+            <Link
+              to={role === "SUPERADMIN" ? "/min/super-admin" : "/min/admin"}
+              className="dashboard-link"
+            >
+              Dashboard
+            </Link>
+            {role === "SUPERADMIN" && (
+              <a
+                href="http://127.0.0.1:8000/admin/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="dashboard-link"
+                style={{ background: '#111827', color: '#fff' }}
+              >
+                Django Admin
+              </a>
+            )}
+            <button className="logout-btn" onClick={handleLogout}>
+              Chiqish
+            </button>
+          </>
+        ) : (
           <Link to={"/auth/login"} aria-label="Kirish">
             <div className="login">
               <CiUser size={30} aria-hidden="true" />
             </div>
           </Link>
         )}
+
+        {/* Global Favorites Heart Icon in Header */}
+        <div
+          className="header-favorite-btn"
+          onClick={() => setActiveView('favorites')}
+          title="Sevimlilar"
+        >
+          {activeView === 'favorites' ? <FaHeart color="#ef4444" size={26} /> : <FaRegHeart size={26} />}
+        </div>
       </div>
 
       <div className="head-item">

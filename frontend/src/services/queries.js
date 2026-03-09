@@ -86,8 +86,8 @@ const getFile = (fileInput) => {
   return null;
 };
 
-const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:10012/api";
-const BASE_URL = import.meta.env.VITE_BASE_URL || "http://127.0.0.1:10012";
+export const API_URL = import.meta.env.VITE_API_URL || "http://127.0.0.1:8000/api";
+export const BASE_URL = import.meta.env.VITE_BASE_URL || "http://127.0.0.1:8000";
 
 // Rasm URL'ini to'g'ri formatlash
 export const getImageUrl = (image) => {
@@ -201,22 +201,10 @@ export const updateRestaurant = async (id, data) => {
 
   const formData = new FormData();
 
-  // Restoran nomi (newName yoki name)
-  const restaurantName = data.newName || data.name;
-  if (restaurantName) {
-    formData.append("name", restaurantName);
-  }
-
-  // Owner username (username maydonidan)
-  const ownerUsername = data.username || data.owner_username;
-  if (ownerUsername) {
-    formData.append("owner_username", ownerUsername);
-  }
-
-  // Parol
-  if (data.password) {
-    formData.append("password", data.password);
-  }
+  if (data.name || data.newName) formData.append("name", data.name || data.newName);
+  if (data.password) formData.append("password", data.password);
+  if (data.owner_username || data.username) formData.append("owner_username", data.owner_username || data.username);
+  if (data.tables_count) formData.append("tables_count", data.tables_count);
 
   const logoFile = getFile(data.logo);
   const headerFile = getFile(data.header_image);
@@ -224,24 +212,24 @@ export const updateRestaurant = async (id, data) => {
   if (logoFile) formData.append("logo", logoFile);
   if (headerFile) formData.append("header_image", headerFile);
 
-  if (data.tables_count) formData.append("tables_count", data.tables_count);
-
-  // Debug: log what we're sending
-  console.log("Updating restaurant with data:", {
-    name: restaurantName,
-    owner_username: ownerUsername,
-    password: data.password ? "[SET]" : "[NOT SET]",
-    logo: logoFile ? "[FILE]" : "[NO FILE]",
-    header_image: headerFile ? "[FILE]" : "[NO FILE]",
-    tables_count: data.tables_count
-  });
-
   const res = await axios.put(endpoint, formData, {
     headers: {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
   return res.data;
+};
+
+export const incrementRestaurantView = async (id) => {
+  if (!id || id === 'null') return null;
+  const endpoint = `${API_URL}/restaurants/${id}/view/`;
+  try {
+    const res = await axios.post(endpoint);
+    return res.data;
+  } catch (error) {
+    console.error("Failed to increment restaurant view:", error);
+    return null;
+  }
 };
 
 export const deleteRestaurant = async (id) => {
@@ -330,10 +318,10 @@ export const deleteCategory = async (restaurantId, categoryId) => {
 };
 
 // === ITEMS ===
-export const getItems = async (restaurantId, categoryId) => {
+export const getItems = async (restaurantId, categoryId, page = 1) => {
   const token = localStorage.getItem("access");
   const res = await axios.get(
-    `${API_URL}/restaurants/${restaurantId}/categories/${categoryId}/items/`,
+    `${API_URL}/restaurants/${restaurantId}/categories/${categoryId}/items/?page=${page}`,
     {
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -343,10 +331,10 @@ export const getItems = async (restaurantId, categoryId) => {
   return res.data.results || res.data || [];
 };
 
-export const getAllRestaurantItems = async (restaurantId) => {
+export const getAllRestaurantItems = async (restaurantId, page = 1, search = "") => {
   const token = localStorage.getItem("access");
   const res = await axios.get(
-    `${API_URL}/restaurants/${restaurantId}/items/`,
+    `${API_URL}/restaurants/${restaurantId}/items/?page=${page}&search=${search}`,
     {
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
@@ -355,8 +343,6 @@ export const getAllRestaurantItems = async (restaurantId) => {
   );
   return res.data.results || res.data || [];
 };
-
-
 
 export const getItem = async (restaurantId, categoryId, itemId) => {
   const res = await axios.get(
@@ -418,6 +404,17 @@ export const deleteItem = async (restaurantId, categoryId, itemId) => {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
     },
   });
+  return res.data;
+};
+
+// === REVIEWS ===
+export const getReviews = async (itemId) => {
+  const res = await axios.get(`${API_URL}/items/${itemId}/reviews/`);
+  return res.data.results || res.data || [];
+};
+
+export const createReview = async (itemId, data) => {
+  const res = await axios.post(`${API_URL}/items/${itemId}/reviews/`, data);
   return res.data;
 };
 

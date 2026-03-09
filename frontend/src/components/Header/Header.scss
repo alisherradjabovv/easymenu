@@ -93,13 +93,14 @@
 
   .logout-btn,
   .exit-btn,
+  .dashboard-link,
   .login-btn {
     padding: 10px 24px;
-    background: rgba(255, 255, 255, 0.15); // More transparent
-    color: white; // White text
+    background: rgba(255, 255, 255, 0.9);
+    color: #111827; // Black text on white-ish bg
     font-size: 15px;
-    font-weight: 500;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    font-weight: 600;
+    border: 1px solid rgba(0, 0, 0, 0.1);
     cursor: pointer;
     border-radius: 50px; // Pill shape
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -108,12 +109,12 @@
     gap: 8px;
     text-decoration: none;
     backdrop-filter: blur(8px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 
     &:hover {
-      background: rgba(255, 255, 255, 0.25);
+      background: #fff;
       transform: translateY(-2px);
-      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-      border-color: rgba(255, 255, 255, 0.6);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
     }
 
     &:active {
@@ -141,9 +142,36 @@
     color: #111827;
 
     &:hover {
-      background: rgba(255, 255, 255, 0.25);
+      background: #fff;
       transform: scale(1.1) rotate(5deg);
       box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+    }
+  }
+
+  .header-favorite-btn {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    color: #111827;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+
+    &:hover {
+      background: #fff;
+      transform: scale(1.1) translateY(-2px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+      color: #ef4444;
+    }
+
+    &:active {
+      transform: scale(0.95);
     }
   }
 }
