@@ -78,7 +78,7 @@ export default function Header() {
 
       {/* Auth buttons (Login only, usually top-right) */}
       <div className="auth-buttons">
-        {role && role !== "guest" ? (
+        {role && role !== "guest" && (
           <>
             <Link
               to={role === "SUPERADMIN" ? "/min/super-admin" : "/min/admin"}
@@ -101,22 +101,7 @@ export default function Header() {
               Chiqish
             </button>
           </>
-        ) : (
-          <Link to={"/auth/login"} aria-label="Kirish">
-            <div className="login">
-              <CiUser size={30} aria-hidden="true" />
-            </div>
-          </Link>
         )}
-
-        {/* Global Favorites Heart Icon in Header */}
-        <div
-          className="header-favorite-btn"
-          onClick={() => setActiveView('favorites')}
-          title="Sevimlilar"
-        >
-          {activeView === 'favorites' ? <FaHeart color="#ef4444" size={26} /> : <FaRegHeart size={26} />}
-        </div>
       </div>
 
       <div className="head-item">

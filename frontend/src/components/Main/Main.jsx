@@ -57,7 +57,8 @@ export default function Main() {
   // Barcha ovqatlarni faqat sevimlilar uchun bir marta yuklab olamiz (kichik hajm bo'lishi kutiladi)
   useEffect(() => {
     if (restaurantId && restaurantId !== 'null') {
-      getAllRestaurantItems(restaurantId).then(data => {
+      // Sevimlilar uchun barcha ovqatlarni yuklab olamiz (max 1000 ta)
+      getAllRestaurantItems(restaurantId, 1, "", 1000).then(data => {
         setAllRestaurantItems(Array.isArray(data) ? data : (data?.results || []));
       });
     }

@@ -1,7 +1,7 @@
 .bg {
-  background: black;
-  color: white;
-  padding: 30px 10px;
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+  padding: 30px 10px 100px 10px;
   margin-top: 50px;
 
   .footer {
@@ -31,12 +31,12 @@
         width: 300px;
         margin-top: 15px;
         line-height: 23px;
-        color: #cecece;
+        color: var(--text-secondary);
       }
 
       li {
         list-style-type: none;
-        color: #cecece;
+        color: var(--text-secondary);
         font-size: 14px;
         align-items: center;
         gap: 5px;
@@ -50,6 +50,17 @@
       align-items: center;
       gap: 10px;
       margin-top: 15px;
+
+      a {
+        color: var(--text-primary);
+        transition: color 0.2s ease, transform 0.2s ease;
+        font-size: 22px;
+
+        &:hover {
+          color: var(--accent-color);
+          transform: scale(1.15);
+        }
+      }
     }
   }
 }

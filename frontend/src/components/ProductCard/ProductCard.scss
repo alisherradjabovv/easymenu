@@ -21,23 +21,23 @@
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.9);
+      background: var(--btn-bg);
       display: flex;
       align-items: center;
       justify-content: center;
-      border: 1px solid rgba(0, 0, 0, 0.1);
+      border: 1px solid var(--border-color);
       font-size: 14px;
-      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+      box-shadow: var(--shadow-sm);
       transition: all 0.2s ease;
 
       &:hover {
         transform: scale(1.1);
-        background: #fff;
+        background: var(--btn-hover-bg);
       }
     }
 
     .delete {
-      color: #ef4444;
+      color: var(--danger-color);
     }
   }
 
@@ -48,7 +48,7 @@
     overflow: hidden;
     position: relative;
     margin-bottom: 12px;
-    background: #f3f4f6;
+    background: var(--bg-secondary);
 
     img {
       width: 100%;
@@ -63,19 +63,19 @@
       right: 12px;
       width: 40px;
       height: 40px;
-      background: white;
+      background: var(--bg-card);
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #111827;
+      color: var(--text-primary);
       font-size: 16px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      box-shadow: var(--shadow-md);
       transition: all 0.2s ease;
 
       &:hover {
         transform: scale(1.1);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+        box-shadow: var(--shadow-lg);
       }
     }
 
@@ -85,25 +85,25 @@
       right: 12px;
       width: 36px;
       height: 36px;
-      background: rgba(255, 255, 255, 0.9);
+      background: var(--btn-bg);
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #6b7280;
+      color: var(--text-secondary);
       font-size: 18px;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+      box-shadow: var(--shadow-md);
       transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       backdrop-filter: blur(4px);
       z-index: 5;
 
       &:hover {
         transform: scale(1.15);
-        background: #fff;
+        background: var(--btn-hover-bg);
       }
 
       &.active {
-        color: #ef4444;
+        color: var(--danger-color);
         transform: scale(1.1);
       }
     }
@@ -118,14 +118,14 @@
     .price {
       font-size: 18px;
       font-weight: 800;
-      color: #111827;
+      color: var(--text-primary);
       margin-bottom: 2px;
     }
 
     .title {
       font-size: 16px;
       font-weight: 600;
-      color: #111827;
+      color: var(--text-primary);
       display: -webkit-box;
       -webkit-line-clamp: 1;
       line-clamp: 1;
@@ -135,7 +135,7 @@
 
     .description {
       font-size: 14px;
-      color: #6b7280;
+      color: var(--text-secondary);
       display: -webkit-box;
       -webkit-line-clamp: 1;
       line-clamp: 1;
@@ -167,13 +167,13 @@
           margin-left: 4px;
           font-size: 13px;
           font-weight: 700;
-          color: #111827;
+          color: var(--text-primary);
         }
       }
 
       .review-count {
         font-size: 12px;
-        color: #6b7280;
+        color: var(--text-secondary);
         text-decoration: underline;
       }
     }

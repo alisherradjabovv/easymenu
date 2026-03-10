@@ -9,15 +9,15 @@
     align-items: center;
     justify-content: center;
     padding: 20px;
-    background: rgba(0, 0, 0, 0.4);
+    background: var(--bg-overlay);
     backdrop-filter: blur(15px);
     -webkit-backdrop-filter: blur(15px);
     animation: fadeIn 0.3s ease;
 
     .modal-content {
-        background: rgba(255, 255, 255, 0.8);
+        background: var(--bg-card);
         backdrop-filter: blur(10px);
-        border: 1px solid rgba(255, 255, 255, 0.3);
+        border: 1px solid var(--border-color);
         border-radius: 32px;
         width: 100%;
         max-width: 500px;
@@ -33,26 +33,26 @@
             width: 40px;
             height: 40px;
             border-radius: 50%;
-            background: rgba(255, 255, 255, 0.9);
+            background: var(--btn-bg);
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
             z-index: 10;
-            color: #111827;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-md);
             transition: all 0.2s ease;
 
             &:hover {
                 transform: scale(1.1);
-                background: #fff;
+                background: var(--btn-hover-bg);
             }
         }
 
         .image-wrapper {
             width: 100%;
             aspect-ratio: 1/1;
-            background: #f3f4f6;
+            background: var(--bg-secondary);
 
             img {
                 width: 100%;
@@ -75,7 +75,7 @@
                 .price {
                     font-size: 24px;
                     font-weight: 800;
-                    color: #111827;
+                    color: var(--text-primary);
                 }
 
                 .rating {
@@ -94,13 +94,13 @@
             .title {
                 font-size: 28px;
                 font-weight: 700;
-                color: #111827;
+                color: var(--text-primary);
                 line-height: 1.2;
             }
 
             .description {
                 font-size: 16px;
-                color: #4b5563;
+                color: var(--text-secondary);
                 line-height: 1.6;
                 margin-top: 4px;
             }

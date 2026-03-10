@@ -318,30 +318,30 @@ export const deleteCategory = async (restaurantId, categoryId) => {
 };
 
 // === ITEMS ===
-export const getItems = async (restaurantId, categoryId, page = 1) => {
+export const getItems = async (restaurantId, categoryId, page = 1, pageSize = "") => {
   const token = localStorage.getItem("access");
   const res = await axios.get(
-    `${API_URL}/restaurants/${restaurantId}/categories/${categoryId}/items/?page=${page}`,
+    `${API_URL}/restaurants/${restaurantId}/categories/${categoryId}/items/?page=${page}&page_size=${pageSize}`,
     {
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
     }
   );
-  return res.data.results || res.data || [];
+  return res.data;
 };
 
-export const getAllRestaurantItems = async (restaurantId, page = 1, search = "") => {
+export const getAllRestaurantItems = async (restaurantId, page = 1, search = "", pageSize = "") => {
   const token = localStorage.getItem("access");
   const res = await axios.get(
-    `${API_URL}/restaurants/${restaurantId}/items/?page=${page}&search=${search}`,
+    `${API_URL}/restaurants/${restaurantId}/items/?page=${page}&search=${search}&page_size=${pageSize}`,
     {
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
     }
   );
-  return res.data.results || res.data || [];
+  return res.data;
 };
 
 export const getItem = async (restaurantId, categoryId, itemId) => {

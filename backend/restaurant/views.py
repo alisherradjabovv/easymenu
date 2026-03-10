@@ -3,6 +3,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status, permissions
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.exceptions import PermissionDenied
 from django.db.models import F
 from .models import Restaurant, MenuCategory, MenuItem, TableQR, Review
@@ -149,6 +150,17 @@ class MenuItemListCreateView(APIView):
     def get(self, request, restaurant_pk, category_pk):
         real_pk = get_restaurant_id(restaurant_pk)
         items = MenuItem.objects.filter(categories__id=category_pk, categories__restaurant_id=real_pk).distinct()
+        
+        paginator = PageNumberPagination()
+        page_size = request.query_params.get('page_size')
+        if page_size:
+            paginator.page_size = int(page_size)
+
+        page = paginator.paginate_queryset(items, request)
+        if page is not None:
+            serializer = MenuItemSerializer(page, many=True)
+            return paginator.get_paginated_response(serializer.data)
+
         serializer = MenuItemSerializer(items, many=True)
         return Response(serializer.data)
 
@@ -195,7 +207,22 @@ class AllRestaurantItemsView(APIView):
     permission_classes = [IsReadOnly]
     def get(self, request, restaurant_pk):
         real_pk = get_restaurant_id(restaurant_pk)
+        search = request.query_params.get('search', '')
         items = MenuItem.objects.filter(categories__restaurant_id=real_pk).distinct()
+        
+        if search:
+            items = items.filter(name__icontains=search)
+
+        paginator = PageNumberPagination()
+        page_size = request.query_params.get('page_size')
+        if page_size:
+            paginator.page_size = int(page_size)
+
+        page = paginator.paginate_queryset(items, request)
+        if page is not None:
+            serializer = MenuItemSerializer(page, many=True)
+            return paginator.get_paginated_response(serializer.data)
+
         serializer = MenuItemSerializer(items, many=True)
         return Response(serializer.data)
 

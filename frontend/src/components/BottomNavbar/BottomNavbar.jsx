@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import { HiOutlineHome, HiHome, HiOutlineSearch, HiSearch, HiOutlineHeart, HiHeart, HiOutlineUser, HiUser } from 'react-icons/hi';
+import { HiOutlineHome, HiHome, HiOutlineSearch, HiSearch, HiOutlineHeart, HiHeart } from 'react-icons/hi';
 import { CiUser } from 'react-icons/ci';
+import { HiMoon, HiSun } from 'react-icons/hi';
 import { useStore } from '../../store/index.store';
 import './BottomNavbar.scss';
 
 export default function BottomNavbar() {
-    const { searchQuery, setSearchQuery, activeView, setActiveView, role } = useStore();
+    const { searchQuery, setSearchQuery, activeView, setActiveView, role, darkMode, toggleDarkMode } = useStore();
     const [isSearchExpanded, setIsSearchExpanded] = useState(false);
     const navigate = useNavigate();
     const location = useLocation();
@@ -65,6 +66,15 @@ export default function BottomNavbar() {
                 {activeView === 'favorites' ? <HiHeart size={26} color="#ef4444" /> : <HiOutlineHeart size={26} />}
             </div>
 
+            {/* Dark Mode Toggle */}
+            <div
+                className="nav-item theme-toggle"
+                onClick={toggleDarkMode}
+                title={darkMode ? "Yorug' rejim" : "Qorong'i rejim"}
+            >
+                {darkMode ? <HiSun size={24} color="#fbbf24" /> : <HiMoon size={24} />}
+            </div>
+
             <div
                 className="nav-item"
                 onClick={() => {
@@ -75,7 +85,7 @@ export default function BottomNavbar() {
                     }
                 }}
             >
-                {role && role !== 'guest' ? <HiSearch size={26} /> : <CiUser size={26} />} {/* Reuse HiSearch or another icon if CiUser is not imported */}
+                <CiUser size={26} />
             </div>
         </nav>
     );

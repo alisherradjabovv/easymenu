@@ -4,18 +4,18 @@
     left: 50%;
     transform: translateX(-50%);
     width: 90%;
-    max-width: 400px;
+    max-width: 420px;
     height: 64px;
-    background: rgba(255, 255, 255, 0.85);
+    background: var(--bg-navbar);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid var(--border-color);
     border-radius: 32px;
     display: flex;
     align-items: center;
     justify-content: space-around;
-    padding: 0 16px;
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    padding: 0 12px;
+    box-shadow: var(--shadow-lg);
     z-index: 1000;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -24,11 +24,11 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        color: #6b7280;
+        color: var(--text-secondary);
         cursor: pointer;
         transition: all 0.2s ease;
         height: 100%;
-        width: 60px;
+        width: 50px;
         position: relative;
 
         svg {
@@ -36,11 +36,11 @@
         }
 
         &.active {
-            color: #111827;
+            color: var(--text-primary);
 
             svg {
                 transform: translateY(-4px);
-                color: #111827;
+                color: var(--text-primary);
             }
 
             &::after {
@@ -49,16 +49,22 @@
                 bottom: 12px;
                 width: 4px;
                 height: 4px;
-                background: #111827;
+                background: var(--text-primary);
                 border-radius: 50%;
             }
         }
 
         &:hover:not(.active) {
-            color: #374151;
+            color: var(--text-primary);
 
             svg {
                 transform: scale(1.1);
+            }
+        }
+
+        &.theme-toggle {
+            &:hover svg {
+                transform: rotate(30deg) scale(1.15);
             }
         }
     }
@@ -66,7 +72,7 @@
     .search-container {
         display: flex;
         align-items: center;
-        background: #f3f4f6;
+        background: var(--search-bg);
         border-radius: 20px;
         padding: 0 12px;
         height: 40px;
@@ -81,15 +87,15 @@
             width: 0;
             padding: 0;
             font-size: 14px;
-            color: #111827;
+            color: var(--text-primary);
             transition: width 0.3s ease, padding 0.3s ease;
         }
 
         &.expanded {
-            width: 180px;
+            width: 160px;
 
             input {
-                width: 130px;
+                width: 110px;
                 padding-left: 8px;
             }
         }
@@ -107,10 +113,10 @@
         width: 92%;
 
         .search-container.expanded {
-            width: 140px;
+            width: 120px;
 
             input {
-                width: 100px;
+                width: 80px;
             }
         }
     }
