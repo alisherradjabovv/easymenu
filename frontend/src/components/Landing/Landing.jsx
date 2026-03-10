@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getRestaurants, getImageUrl } from '../../services/queries';
+import { PiTelegramLogoLight } from "react-icons/pi";
+import { FaInstagram } from "react-icons/fa6";
 import heroImg from '../../assets/images/user-landing-final.jpg';
 import "./Landing.scss";
 
@@ -100,30 +102,19 @@ export default function Landing() {
                 )}
             </section>
 
-            {/* Features Section */}
-            <section className="features">
-                <div className="features-grid">
-                    <div className="feature-card">
-                        <div className="icon">⚡️</div>
-                        <h3>QR Menyu Tezligi</h3>
-                        <p>Onlayn menyu sahifalari soniyalar ichida yuklanadi. Mijozlaringiz restoraningizda kutib qolmaydi.</p>
-                    </div>
-                    <div className="feature-card">
-                        <div className="icon">📱</div>
-                        <h3>Elektron Menyu Tizimi</h3>
-                        <p>Smartfonlar uchun qulay elektron menyu. Toshkent va butun O'zbekiston bo'ylab QR menyu yaratish.</p>
-                    </div>
-                    <div className="feature-card">
-                        <div className="icon">🎨</div>
-                        <h3>Smart Menu Dizayni</h3>
-                        <p>Zamonaviy QR menu dizayni va restoran avtomatlashtirish imkoniyatlari.</p>
-                    </div>
-                </div>
-            </section>
 
             {/* Simple Footer */}
             <footer className="footer-simple">
                 <p>Aloqa uchun: <a href="tel:+998991980747">+998 99 198 07 47</a> | <a href="tel:+998505005084">+998 50 500 50 84</a></p>
+                <p style={{ margin: '10px 0', fontSize: '14px', color: '#555' }}>Sizga ham shunaqa xizmatlar kerak bo'lsa:</p>
+                <div style={{ display: 'flex', justifyContent: 'center', gap: '20px', margin: '10px 0' }}>
+                    <a href="https://t.me/diyor_sanjarovich" target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#0088cc', fontSize: '22px', textDecoration: 'none' }} title="Telegram">
+                        <PiTelegramLogoLight />
+                    </a>
+                    <a href="https://instagram.com/easymenu.uz" target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#E1306C', fontSize: '22px', textDecoration: 'none' }} title="Instagram">
+                        <FaInstagram />
+                    </a>
+                </div>
                 <p>&copy; {new Date().getFullYear()} EasyMenu. Barcha huquqlar himoyalangan.</p>
             </footer>
         </main>
