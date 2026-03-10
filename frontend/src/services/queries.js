@@ -318,10 +318,10 @@ export const deleteCategory = async (restaurantId, categoryId) => {
 };
 
 // === ITEMS ===
-export const getItems = async (restaurantId, categoryId, page = 1, pageSize = "") => {
+export const getItems = async (restaurantId, categoryId, page = 1, pageSize = "", search = "") => {
   const token = localStorage.getItem("access");
   const res = await axios.get(
-    `${API_URL}/restaurants/${restaurantId}/categories/${categoryId}/items/?page=${page}&page_size=${pageSize}`,
+    `${API_URL}/restaurants/${restaurantId}/categories/${categoryId}/items/?page=${page}&page_size=${pageSize}&search=${search}`,
     {
       headers: {
         ...(token ? { Authorization: `Bearer ${token}` } : {}),

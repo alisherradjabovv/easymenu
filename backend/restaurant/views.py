@@ -5,7 +5,7 @@ from rest_framework import status, permissions
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.exceptions import PermissionDenied
-from django.db.models import F
+from django.db.models import F, Q
 from .models import Restaurant, MenuCategory, MenuItem, TableQR, Review
 from .permissions import IsRestaurantAdmin, IsSuperAdmin, IsReadOnly, IsRestaurantAdminOrSuperAdmin
 from .serializers import (
@@ -149,7 +149,11 @@ class MenuItemListCreateView(APIView):
 
     def get(self, request, restaurant_pk, category_pk):
         real_pk = get_restaurant_id(restaurant_pk)
+        search = request.query_params.get('search', '')
         items = MenuItem.objects.filter(categories__id=category_pk, categories__restaurant_id=real_pk).distinct()
+        
+        if search:
+            items = items.filter(Q(name__icontains=search) | Q(categories__name__icontains=search))
         
         paginator = PageNumberPagination()
         page_size = request.query_params.get('page_size')
@@ -211,7 +215,7 @@ class AllRestaurantItemsView(APIView):
         items = MenuItem.objects.filter(categories__restaurant_id=real_pk).distinct()
         
         if search:
-            items = items.filter(name__icontains=search)
+            items = items.filter(Q(name__icontains=search) | Q(categories__name__icontains=search))
 
         paginator = PageNumberPagination()
         page_size = request.query_params.get('page_size')

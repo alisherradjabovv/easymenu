@@ -8,7 +8,6 @@ import DeleteCardModal from "../DeleteCardModal/DeleteCardModal";
 import FavoritesModal from "../FavoritesModal/FavoritesModal";
 import { useStore } from "../../store/index.store";
 import { FaPlus } from "react-icons/fa";
-import { FaHeart, FaRegHeart } from "react-icons/fa6";
 
 import "./Main.scss";
 
@@ -35,7 +34,16 @@ export default function Main() {
     return q && q !== 'null' ? q : null;
   });
 
-  // Kategoriya tanlanganda event orqali yangilaymiz
+  const { searchQuery, activeView, favorites, setActiveView } = useStore();
+  // Debounced Search Query to prevent excessive API calls
+  const [debouncedSearch, setDebouncedSearch] = useState(searchQuery);
+
+  useEffect(() => {
+    const handler = setTimeout(() => {
+      setDebouncedSearch(searchQuery);
+    }, 500); // 500ms delay
+    return () => clearTimeout(handler);
+  }, [searchQuery]);
   useEffect(() => {
     const handler = (e) => {
       setSelectedCategoryId(e?.detail || null);
@@ -51,7 +59,6 @@ export default function Main() {
     setSelectedCategoryId(q || null);
   }, [location.search]);
 
-  const { searchQuery, activeView, favorites, setActiveView } = useStore();
   const [allRestaurantItems, setAllRestaurantItems] = useState([]);
 
   // Barcha ovqatlarni faqat sevimlilar uchun bir marta yuklab olamiz (kichik hajm bo'lishi kutiladi)
@@ -69,7 +76,7 @@ export default function Main() {
     setItems([]);
     setPage(1);
     setHasMore(true);
-  }, [restaurantId, selectedCategoryId, searchQuery]);
+  }, [restaurantId, selectedCategoryId, debouncedSearch]);
 
   useEffect(() => {
     const fetchItems = async () => {
@@ -78,18 +85,23 @@ export default function Main() {
       setLoading(true);
       try {
         let response;
-        if (searchQuery) {
-          response = await getAllRestaurantItems(restaurantId, page, searchQuery);
+        if (debouncedSearch && selectedCategoryId && selectedCategoryId !== 'null') {
+          // Search within selected category
+          response = await getItems(restaurantId, selectedCategoryId, page, "", debouncedSearch);
+        } else if (debouncedSearch) {
+          // Global search within restaurant
+          response = await getAllRestaurantItems(restaurantId, page, debouncedSearch);
         } else if (selectedCategoryId && selectedCategoryId !== 'null') {
+          // Category items
           response = await getItems(restaurantId, selectedCategoryId, page);
         } else {
+          // All items
           response = await getAllRestaurantItems(restaurantId, page);
         }
 
         const newItems = Array.isArray(response) ? response : (response.results || []);
         setItems(prev => page === 1 ? newItems : [...prev, ...newItems]);
-        // next field indicates more pages
-        const hasNext = response?.next !== undefined ? !!response.next : false;
+        const hasNext = !!response?.next;
         setHasMore(hasNext);
       } catch (e) {
         console.error("Taomlarni yuklashda xatolik:", e);
@@ -100,8 +112,7 @@ export default function Main() {
     };
 
     fetchItems();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [restaurantId, selectedCategoryId, searchQuery, page]);
+  }, [restaurantId, selectedCategoryId, debouncedSearch, page]);
 
   // Infinite Scroll Intersection Observer
   useEffect(() => {
@@ -192,15 +203,6 @@ export default function Main() {
             Yuklanmoqda...
           </div>
         )}
-      </div>
-
-      {/* Favorites Heart Icon in Header */}
-      <div
-        className="header-favorite-btn"
-        onClick={() => setActiveView('favorites')}
-        title="Sevimlilar"
-      >
-        {activeView === 'favorites' ? <FaHeart color="#ef4444" size={24} /> : <FaRegHeart size={24} />}
       </div>
     </div>
   );

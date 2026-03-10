@@ -9,6 +9,7 @@ import './BottomNavbar.scss';
 export default function BottomNavbar() {
     const { searchQuery, setSearchQuery, activeView, setActiveView, role, darkMode, toggleDarkMode } = useStore();
     const [isSearchExpanded, setIsSearchExpanded] = useState(false);
+    const inputRef = React.useRef(null);
     const navigate = useNavigate();
     const location = useLocation();
 
@@ -23,9 +24,12 @@ export default function BottomNavbar() {
     };
 
     const handleSearchClick = () => {
-        setIsSearchExpanded(!isSearchExpanded);
-        if (!isSearchExpanded) {
+        const nextState = !isSearchExpanded;
+        setIsSearchExpanded(nextState);
+        if (nextState) {
             setActiveView('home');
+            // Timeout to wait for animation/render
+            setTimeout(() => inputRef.current?.focus(), 100);
         } else {
             setSearchQuery('');
         }
@@ -51,6 +55,7 @@ export default function BottomNavbar() {
                     {isSearchExpanded ? <HiSearch size={24} /> : <HiOutlineSearch size={24} />}
                 </div>
                 <input
+                    ref={inputRef}
                     type="text"
                     placeholder="Qidirish..."
                     value={searchQuery}

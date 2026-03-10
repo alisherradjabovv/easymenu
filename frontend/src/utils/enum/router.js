@@ -5,6 +5,9 @@ const ROUTE_PATHS = {
   SUPER_ADMIN: "/min/super-admin",
   ADMIN: "/min/admin",
   ADMIN_CATEGORIES: "/min/admin/:category",
+  WAITER: "/waiter",
+  KITCHEN: "/kitchen",
+  REPORTS: "/reports",
 };
 
 export const getRoleByPath = (pathname) => {
