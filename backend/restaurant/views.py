@@ -83,17 +83,28 @@ class RestaurantDestroyView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 # === CATEGORIES ===
+def get_restaurant_id(identifier):
+    """Convert string identifier (UUID or short_id) to actual restaurant UUID"""
+    import uuid as uuid_module
+    try:
+        return uuid_module.UUID(str(identifier))
+    except ValueError:
+        restaurant = get_object_or_404(Restaurant, short_id=identifier)
+        return restaurant.id
+
 class MenuCategoryListView(APIView):
     permission_classes = [IsReadOnly]
     def get(self, request, restaurant_pk):
-        categories = MenuCategory.objects.filter(restaurant_id=restaurant_pk)
+        real_pk = get_restaurant_id(restaurant_pk)
+        categories = MenuCategory.objects.filter(restaurant_id=real_pk)
         serializer = MenuCategorySerializer(categories, many=True)
         return Response(serializer.data)
 
 class MenuCategoryCreateView(APIView):
     permission_classes = [IsRestaurantAdminOrSuperAdmin]
     def post(self, request, restaurant_pk):
-        restaurant = get_object_or_404(Restaurant, pk=restaurant_pk)
+        real_pk = get_restaurant_id(restaurant_pk)
+        restaurant = get_object_or_404(Restaurant, pk=real_pk)
         if request.user.profile.role == 'RESTAURANTADMIN' and restaurant.owner != request.user:
             raise PermissionDenied("Bu restoran sizga tegishli emas.")
         serializer = MenuCategorySerializer(data=request.data)
@@ -105,7 +116,8 @@ class MenuCategoryCreateView(APIView):
 class MenuCategoryUpdateView(APIView):
     permission_classes = [IsRestaurantAdminOrSuperAdmin]
     def put(self, request, restaurant_pk, pk):
-        category = get_object_or_404(MenuCategory, pk=pk, restaurant_id=restaurant_pk)
+        real_pk = get_restaurant_id(restaurant_pk)
+        category = get_object_or_404(MenuCategory, pk=pk, restaurant_id=real_pk)
         serializer = MenuCategorySerializer(category, data=request.data, partial=True)
         if serializer.is_valid():
             serializer.save()
@@ -115,14 +127,16 @@ class MenuCategoryUpdateView(APIView):
 class MenuCategoryDetailView(APIView):
     permission_classes = [IsReadOnly]
     def get(self, request, restaurant_pk, pk):
-        category = get_object_or_404(MenuCategory, pk=pk, restaurant_id=restaurant_pk)
+        real_pk = get_restaurant_id(restaurant_pk)
+        category = get_object_or_404(MenuCategory, pk=pk, restaurant_id=real_pk)
         serializer = MenuCategorySerializer(category)
         return Response(serializer.data)
 
 class MenuCategoryDestroyView(APIView):
     permission_classes = [IsRestaurantAdminOrSuperAdmin]
     def delete(self, request, restaurant_pk, pk):
-        category = get_object_or_404(MenuCategory, pk=pk, restaurant_id=restaurant_pk)
+        real_pk = get_restaurant_id(restaurant_pk)
+        category = get_object_or_404(MenuCategory, pk=pk, restaurant_id=real_pk)
         category.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
@@ -133,12 +147,14 @@ class MenuItemListCreateView(APIView):
         return [(IsRestaurantAdmin | IsSuperAdmin)()]
 
     def get(self, request, restaurant_pk, category_pk):
-        items = MenuItem.objects.filter(categories__id=category_pk, categories__restaurant_id=restaurant_pk).distinct()
+        real_pk = get_restaurant_id(restaurant_pk)
+        items = MenuItem.objects.filter(categories__id=category_pk, categories__restaurant_id=real_pk).distinct()
         serializer = MenuItemSerializer(items, many=True)
         return Response(serializer.data)
 
     def post(self, request, restaurant_pk, category_pk):
-        category = get_object_or_404(MenuCategory, pk=category_pk, restaurant_id=restaurant_pk)
+        real_pk = get_restaurant_id(restaurant_pk)
+        category = get_object_or_404(MenuCategory, pk=category_pk, restaurant_id=real_pk)
         if request.user.profile.role == 'RESTAURANTADMIN' and category.restaurant.owner != request.user:
             raise PermissionDenied("Bu kategoriya sizga tegishli emas.")
         serializer = MenuItemSerializer(data=request.data)
@@ -178,7 +194,8 @@ class MenuItemDestroyView(APIView):
 class AllRestaurantItemsView(APIView):
     permission_classes = [IsReadOnly]
     def get(self, request, restaurant_pk):
-        items = MenuItem.objects.filter(categories__restaurant_id=restaurant_pk).distinct()
+        real_pk = get_restaurant_id(restaurant_pk)
+        items = MenuItem.objects.filter(categories__restaurant_id=real_pk).distinct()
         serializer = MenuItemSerializer(items, many=True)
         return Response(serializer.data)
 

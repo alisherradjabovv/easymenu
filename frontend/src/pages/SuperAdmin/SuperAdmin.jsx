@@ -9,6 +9,7 @@ import DeleteCardModal from "../../components/DeleteCardModal/DeleteCardModal";
 import "./SuperAdmin.scss";
 import { RestaurantAdd, RestaurantEdit } from "../../constans/restaurants";
 import { getRestaurants, createRestaurant, updateRestaurant, deleteRestaurant } from "../../services/queries";
+import { FaRegEye } from "react-icons/fa";
 
 export default function SuperAdmin() {
   const [viewModal, setViewModal] = useState(false);
@@ -126,7 +127,12 @@ export default function SuperAdmin() {
           />
         )}
         <div className="head">
-          <div className="title">Restaurants</div>
+          <div>
+            <div className="title">Restaurants</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#6b7280', fontSize: '14px', marginTop: '5px' }}>
+              <FaRegEye /> Umumiy ko'rishlar: <strong style={{ color: '#111' }}>{restaurants.reduce((sum, r) => sum + (r.menu_views || 0), 0)}</strong>
+            </div>
+          </div>
           <div className="actions" style={{ display: 'flex', gap: '15px', alignItems: 'center' }}>
             <Link to="/super-admin/qrs" className="qr-link" style={{
               background: '#333',
